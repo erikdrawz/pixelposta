@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "generated": "2026-11-09",
+  "generated": "2026-11-16",
   "dated": [
     {
       "title": "Quarantine Zone: The Last Check",
@@ -1256,6 +1256,16 @@
       "openCriticId": null
     },
     {
+      "title": "Tape 101: Liminal Descent",
+      "platforms": [
+        "PC"
+      ],
+      "earlyAccess": false,
+      "date": "2026-09-18",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "Dressmaker",
       "platforms": [
         "PC"
@@ -1315,41 +1325,6 @@
       "openCriticId": null
     },
     {
-      "title": "Dynasty Warriors 3: Complete Edition Remastered",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Switch 2",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-01",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "End of Abyss",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-01",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Octopath Traveler 1 & 2",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-01",
-      "score": null,
-      "openCriticId": null
-    },
-    {
       "title": "Ace Combat 8: Wings of Theve",
       "platforms": [
         "PC",
@@ -1358,16 +1333,6 @@
       ],
       "earlyAccess": false,
       "date": "2026-10-02",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Aion 2",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-05",
       "score": null,
       "openCriticId": null
     },
@@ -1408,35 +1373,11 @@
       "openCriticId": null
     },
     {
-      "title": "Forever Ago",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Switch 2",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-08",
-      "score": null,
-      "openCriticId": null
-    },
-    {
       "title": "Kingdom Hearts Collection",
       "platforms": [
         "Switch 2",
         "PS5",
         "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-08",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Order of the Sinking Star",
-      "platforms": [
-        "PC",
-        "Switch 2"
       ],
       "earlyAccess": false,
       "date": "2026-10-08",
@@ -1457,51 +1398,6 @@
       "openCriticId": null
     },
     {
-      "title": "Dragon's Dogma 2: Dark Arisen",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Switch 2",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-09",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Paperhead",
-      "platforms": [
-        "PC",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-09",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Truckful",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-09",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Deep Dish Dungeon",
-      "platforms": [
-        "PC",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-13",
-      "score": null,
-      "openCriticId": null
-    },
-    {
       "title": "Planet Zoo 2",
       "platforms": [
         "PC",
@@ -1510,44 +1406,6 @@
       ],
       "earlyAccess": false,
       "date": "2026-10-13",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Valor Mortis",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-13",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "The Witch's Bakery",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox",
-        "Switch",
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-14",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Warhammer 40,000: Boltgun 2",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-14",
       "score": null,
       "openCriticId": null
     },
@@ -1565,26 +1423,6 @@
       "openCriticId": null
     },
     {
-      "title": "House Flipper 2",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-15",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "It Takes Two",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-15",
-      "score": null,
-      "openCriticId": null
-    },
-    {
       "title": "Ratatan",
       "platforms": [
         "Switch 2"
@@ -1595,104 +1433,12 @@
       "openCriticId": null
     },
     {
-      "title": "Penguin Colony",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-16",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Resident Evil 2 Deluxe Edition",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-16",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Resident Evil 3",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-16",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Resident Evil 4 Gold Edition",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-16",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Tales of Eternia",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-16",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Star Trek: Outposts Unknown",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-20",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "We Were Here Tomorrow",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-20",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Fatal Fury: City of the Wolves",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-22",
-      "score": null,
-      "openCriticId": null
-    },
-    {
       "title": "Final Fantasy Resonance",
       "platforms": [
         "PC",
         "PS5",
         "Xbox",
         "Switch",
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-22",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Nintendo Switch Sports Resort",
-      "platforms": [
         "Switch 2"
       ],
       "earlyAccess": false,
@@ -1714,100 +1460,12 @@
       "openCriticId": null
     },
     {
-      "title": "One Piece: Grand Gourmet",
-      "platforms": [
-        "PC",
-        "Switch",
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-23",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Hunter's Moon",
-      "platforms": [
-        "PS5"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-26",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Culdcept Begins",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-27",
-      "score": null,
-      "openCriticId": null
-    },
-    {
       "title": "Minecraft Switch 2 Edition",
       "platforms": [
         "Switch 2"
       ],
       "earlyAccess": false,
       "date": "2026-10-27",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Remothered: Red Nun's Legacy",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox",
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-27",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Virtue and a Sledgehammer",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-27",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Anomalith",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-28",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Danchi Days",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-29",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Hello Kitty Party Land",
-      "platforms": [
-        "Switch",
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-29",
       "score": null,
       "openCriticId": null
     },
@@ -1823,55 +1481,6 @@
       "openCriticId": null
     },
     {
-      "title": "Steins;Gate Re:Boot",
-      "platforms": [
-        "PS5",
-        "PS4",
-        "Switch",
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-29",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Sword of the Sea",
-      "platforms": [
-        "Switch 2"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-29",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "The Wolf Among Us Remastered",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Switch",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-29",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Queen's Domain",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Switch 2",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-10-30",
-      "score": null,
-      "openCriticId": null
-    },
-    {
       "title": "Gravhounds",
       "platforms": [
         "PC",
@@ -1879,6 +1488,16 @@
       ],
       "earlyAccess": true,
       "date": "2026-11-02",
+      "score": null,
+      "openCriticId": null
+    },
+    {
+      "title": "ArcheAge Chronicles",
+      "platforms": [
+        "PC"
+      ],
+      "earlyAccess": true,
+      "date": "2026-11-03",
       "score": null,
       "openCriticId": null
     },
@@ -1897,7 +1516,6 @@
     {
       "title": "Crymelight",
       "platforms": [
-        "PC",
         "PS5",
         "Switch 2"
       ],
@@ -1913,18 +1531,6 @@
       ],
       "earlyAccess": false,
       "date": "2026-11-04",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Edge of Memories",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox"
-      ],
-      "earlyAccess": false,
-      "date": "2026-11-05",
       "score": null,
       "openCriticId": null
     },
@@ -2030,6 +1636,22 @@
       "openCriticId": null
     },
     {
+      "title": "Barbie Rewind",
+      "platforms": [
+        "PC",
+        "PS4",
+        "PS5",
+        "Switch",
+        "Switch 2",
+        "Xbox One",
+        "Xbox"
+      ],
+      "earlyAccess": false,
+      "date": "2026-11-12",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "Metaphor: ReFantazio",
       "platforms": [
         "Switch 2"
@@ -2096,10 +1718,41 @@
       "openCriticId": null
     },
     {
+      "title": "Moonlight Peaks",
+      "platforms": [
+        "PS5"
+      ],
+      "earlyAccess": false,
+      "date": "2026-11-17",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "GTA 6",
       "platforms": [
         "PS5",
         "Xbox"
+      ],
+      "earlyAccess": false,
+      "date": "2026-11-19",
+      "score": null,
+      "openCriticId": null
+    },
+    {
+      "title": "Reverie in the Moonlight",
+      "platforms": [
+        "Switch 2",
+        "Switch"
+      ],
+      "earlyAccess": false,
+      "date": "2026-11-19",
+      "score": null,
+      "openCriticId": null
+    },
+    {
+      "title": "The Binding of Isaac: Repentance+",
+      "platforms": [
+        "Switch 2"
       ],
       "earlyAccess": false,
       "date": "2026-11-19",
@@ -2164,6 +1817,28 @@
       "openCriticId": null
     },
     {
+      "title": "Luma Island",
+      "platforms": [
+        "PS5",
+        "Xbox"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-02",
+      "score": null,
+      "openCriticId": null
+    },
+    {
+      "title": "The Great Villainess: Strategy of Lily",
+      "platforms": [
+        "PS5",
+        "Switch 2"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-02",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "Apple Crumble",
       "platforms": [
         "PC"
@@ -2198,6 +1873,18 @@
       "openCriticId": null
     },
     {
+      "title": "Edge of Memories",
+      "platforms": [
+        "PC",
+        "PS5",
+        "Xbox"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-03",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "Eriksholm: The Stolen Dream",
       "platforms": [
         "Switch 2"
@@ -2221,11 +1908,34 @@
       "openCriticId": null
     },
     {
+      "title": "The Journey Home",
+      "platforms": [
+        "PC"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-03",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "The Road of Dust and Sorrow",
       "platforms": [
         "PC",
         "PS5",
         "Switch",
+        "Switch 2",
+        "Xbox"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-03",
+      "score": null,
+      "openCriticId": null
+    },
+    {
+      "title": "Thief: The Dark Project Remastered",
+      "platforms": [
+        "PC",
+        "PS5",
         "Switch 2",
         "Xbox"
       ],
@@ -2279,8 +1989,20 @@
       "platforms": [
         "PC"
       ],
-      "earlyAccess": false,
+      "earlyAccess": true,
       "date": "2026-12-07",
+      "score": null,
+      "openCriticId": null
+    },
+    {
+      "title": "Don't Frett",
+      "platforms": [
+        "PS5",
+        "PC",
+        "Xbox"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-08",
       "score": null,
       "openCriticId": null
     },
@@ -2300,6 +2022,16 @@
       "title": "Hookeye",
       "platforms": [
         "PC"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-09",
+      "score": null,
+      "openCriticId": null
+    },
+    {
+      "title": "Riders Republic",
+      "platforms": [
+        "Switch 2"
       ],
       "earlyAccess": false,
       "date": "2026-12-09",
@@ -2366,7 +2098,7 @@
       "openCriticId": null
     },
     {
-      "title": "Path of Exile 2",
+      "title": "Path of Exile 2 [1.0 launch]",
       "platforms": [
         "PC",
         "PS5",
@@ -2438,20 +2170,6 @@
     },
     {
       "title": "Serial World",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false
-    },
-    {
-      "title": "The Journey Home",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false
-    },
-    {
-      "title": "They Will Come",
       "platforms": [
         "PC"
       ],
