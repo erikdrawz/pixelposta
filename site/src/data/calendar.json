@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "generated": "2026-11-16",
+  "generated": "2026-11-23",
   "dated": [
     {
       "title": "Quarantine Zone: The Last Check",
@@ -1965,6 +1965,19 @@
       "openCriticId": null
     },
     {
+      "title": "A Game About Digging A Hole Together",
+      "platforms": [
+        "PC",
+        "PS5",
+        "Switch 2",
+        "Xbox"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-04",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "Monster Hunter Wilds",
       "platforms": [
         "Switch 2"
@@ -1995,10 +2008,10 @@
       "openCriticId": null
     },
     {
-      "title": "Don't Frett",
+      "title": "Don't Fret",
       "platforms": [
-        "PS5",
         "PC",
+        "PS5",
         "Xbox"
       ],
       "earlyAccess": false,
@@ -2131,13 +2144,6 @@
     },
     {
       "title": "Acts of Blood",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false
-    },
-    {
-      "title": "DNA Nemesis",
       "platforms": [
         "PC"
       ],
