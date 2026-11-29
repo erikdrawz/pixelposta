@@ -1,0 +1,122 @@
+---
+// Site-wide call to action for the Falcon Awards vote.
+//
+// Sits above the nav and scrolls away with the page rather than sticking:
+// it appears on every page load, which is enough to be seen, and a second
+// permanently fixed bar on top of the sticky nav would cost real reading
+// height on a phone for a message you only need once.
+//
+// Like the voting page, it carries its own colours instead of the site
+// tokens, so it reads the same under all six skins — including the light
+// ones, where an amber-on-paper banner would disappear into the page.
+//
+// Switched off with FALCON_BANNER in falconawards.ts once voting closes.
+import { FALCON_BANNER, FALCON_PATH, FALCON_YEAR } from '../falconawards';
+
+// Never link a reader to the page they are already on. Compared with the
+// trailing slash trimmed, because `trailingSlash: 'always'` means the live
+// path has one but a hand-typed URL may not.
+const trim = (p: string) => p.replace(/\/+$/, '');
+const onVotingPage = trim(Astro.url.pathname) === trim(FALCON_PATH);
+const show = FALCON_BANNER && !onVotingPage;
+---
+
+{
+  show && (
+    <aside class="fb" aria-label="Falcon Awards szavazás">
+      <a class="fb-inner" href={FALCON_PATH}>
+        <span class="fb-text">
+          <strong class="fb-mark">Falcon Awards ’{String(FALCON_YEAR).slice(2)}</strong>
+          <span class="fb-tag">Az év élményei!</span>
+        </span>
+        {/* A span, not a nested button: the whole bar is already one link, and
+            a control inside a link is both invalid and unreachable by
+            keyboard. It is styled as a button because that is what it reads
+            as, and the entire strip is the hit target. */}
+        <span class="fb-cta">Szavazok!</span>
+      </a>
+    </aside>
+  )
+}
+
+<style>
+  .fb {
+    --fb-pink: #FF3D8B;
+    --fb-blue: #35C8FF;
+
+    background:
+      radial-gradient(120% 200% at 8% 50%, rgba(255, 61, 139, 0.45), transparent 62%),
+      radial-gradient(120% 200% at 92% 50%, rgba(53, 200, 255, 0.35), transparent 62%),
+      linear-gradient(92deg, #1B0B33, #13082a 55%, #0D0620);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    color: #FDF2FF;
+  }
+  .fb-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(12px, 3vw, 22px);
+    flex-wrap: wrap;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 11px var(--pad);
+    text-decoration: none;
+    color: inherit;
+  }
+  .fb-text {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  /* The wordmark carries the gradient the voting page opens with, so the two
+     are recognisably the same thing. */
+  .fb-mark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    background: linear-gradient(96deg, var(--fb-pink), #FF8AC4 45%, var(--fb-blue));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .fb-tag {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.06em;
+    color: #C9B9E0;
+  }
+  .fb-cta {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #170A24;
+    background: linear-gradient(96deg, var(--fb-pink), #FF72B0 55%, var(--fb-blue));
+    border-radius: 999px;
+    padding: 7px 16px;
+    white-space: nowrap;
+    transition: filter 0.14s ease;
+  }
+  .fb-inner:hover .fb-cta {
+    filter: brightness(1.1);
+  }
+  .fb-inner:focus-visible {
+    outline: 2px solid var(--fb-blue);
+    outline-offset: -3px;
+  }
+
+  @media (max-width: 420px) {
+    .fb-inner {
+      gap: 9px;
+      padding: 10px var(--pad);
+    }
+    .fb-text {
+      gap: 7px;
+    }
+  }
+</style>

@@ -12,6 +12,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/skins.css';
 
+import FalconBanner from '../components/FalconBanner.astro';
 import Nav from '../components/Nav.astro';
 
 interface Props {
@@ -139,6 +140,9 @@ const beaconToken = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 
   <body>
     <a class="skip" href="#main">Ugrás a tartalomra</a>
+    {/* Above the nav so it is the first thing on the page, and so the sticky
+        nav still pins to the top once it has scrolled past. */}
+    <FalconBanner />
     <Nav />
     <main id="main">
       <slot />

@@ -1,0 +1,913 @@
+---
+// Falcon Awards — the Millennial Falcon listener vote, at /falconawards/.
+//
+// A guest page. It keeps the site's nav and footer but otherwise paints its
+// own world: a Vice City palette of neon pink and electric blue over deep
+// indigo, rather than Pixelposta's paper-and-amber. Those colours are defined
+// locally on .fa-root instead of coming from tokens.css, so the page looks the
+// same whichever of the six skins the reader has chosen — including the light
+// ones, where the site's own tokens would wash it out.
+//
+// The ballot is a stepper: one question on screen at a time, centred, with
+// back and forward. A single question with nothing around it is easier to
+// answer than nine stacked in a column, and it lets each one be asked at a
+// size worth reading. Every step is rendered into the HTML up front and
+// toggled with `hidden`, so there is no per-step rendering to go wrong and
+// hidden steps stay out of the accessibility tree.
+//
+// The ballot posts into a Google Form; see falconawards.ts for that wiring,
+// for why success is assumed rather than confirmed, and for the page-history
+// trap that silently blanks every answer if it drifts.
+import Base from '../layouts/Base.astro';
+import {
+  FALCON_DEADLINE,
+  FALCON_FORM_ACTION,
+  FALCON_FORM_VIEW,
+  FALCON_GROUPS,
+  FALCON_LIVE,
+  FALCON_MAX_ANSWER,
+  FALCON_MAX_MESSAGE,
+  FALCON_MESSAGE,
+  FALCON_PAGE_HISTORY,
+  FALCON_TITLE,
+  FALCON_YEAR,
+} from '../falconawards';
+import { PODCAST_NAME, SITE_NAME } from '../consts';
+
+// One flat list of question steps, each remembering which group it came from
+// so the stepper can show that as context above the question.
+const questionSteps = FALCON_GROUPS.flatMap((g) =>
+  g.categories.map((c) => ({ ...c, group: g.title })),
+);
+const totalQuestions = questionSteps.length + 1; // + the closing message
+
+// The same groups again, numbered straight through, for the overview step
+// that runs before the first question.
+let counter = 0;
+const overviewGroups = FALCON_GROUPS.map((g) => ({
+  title: g.title,
+  items: g.categories.map((c) => ({ ...c, n: ++counter })),
+}));
+
+const title = `${FALCON_TITLE} | ${SITE_NAME}`;
+const description =
+  `Szavazz a ${PODCAST_NAME} év végi játékdíjain! ${questionSteps.length} kategória, ` +
+  `szabad szöveggel. Az eredményt podcast adásban hirdetjük ki.`;
+
+// Handed to the client as data rather than inlined into the script, so the
+// categories live in exactly one place (falconawards.ts).
+const clientConfig = {
+  action: FALCON_FORM_ACTION,
+  deadline: FALCON_DEADLINE,
+  pageHistory: FALCON_PAGE_HISTORY,
+  fields: [
+    ...questionSteps.map((c) => ({ id: c.id, entry: c.entry, required: c.required, label: c.label })),
+    {
+      id: FALCON_MESSAGE.id,
+      entry: FALCON_MESSAGE.entry,
+      required: FALCON_MESSAGE.required,
+      label: FALCON_MESSAGE.label,
+    },
+  ],
+};
+---
+
+<Base title={title} description={description}>
+  <div class="fa-root">
+    <div class="wrap fa-stage">
+      {
+        !FALCON_LIVE && (
+          <p class="fa-notice" role="status">
+            <strong>Próbaüzem.</strong> A szavazólap még nincs bekötve, a leadott voksok
+            sehova nem jutnak el.
+          </p>
+        )
+      }
+
+      <p class="fa-notice" id="fa-closed" role="status" hidden>
+        <strong>A szavazás lezárult.</strong> Köszönjük mindenkinek, aki voksolt. Az
+        eredmény hamarosan hallható a(z) {PODCAST_NAME} adásában.
+      </p>
+
+      {/* Progress rail. Hidden on the intro and the thank-you screen. */}
+      <div class="fa-rail" id="fa-rail" hidden>
+        <div class="fa-rail-track"><span id="fa-rail-fill"></span></div>
+        <p class="fa-rail-text"><span id="fa-rail-now">1</span> / {totalQuestions}</p>
+      </div>
+
+      <form id="fa-form" novalidate>
+        {/* ---------- Intro ---------- */}
+        <section class="fa-step is-active" data-step="intro">
+          <p class="fa-kicker">{PODCAST_NAME} · {FALCON_YEAR}</p>
+          {/* Year derived from FALCON_YEAR so the wordmark cannot fall out of
+              step with the edition being voted on. */}
+          <h1 class="fa-title">Falcon<span>Awards ’{String(FALCON_YEAR).slice(2)}</span></h1>
+          <p class="fa-lead">
+            Itt az év vége, szóval ideje megünnepelni a {FALCON_YEAR}-os év legjobb játékait,
+            valamint minden olyan korábbi címet, amely felejthetetlen élményt nyújtott idén.
+            Szavazzatok az év élményeire különleges kategóriáinkban!
+          </p>
+          <button type="button" class="fa-btn" data-go="next">Kezdjük →</button>
+        </section>
+
+        {/* ---------- Overview: the categories, before any are asked ----------
+            data-step is neither "q" nor "review", so the progress rail stays
+            hidden here — this screen is a briefing, not a question. */}
+        <section class="fa-step" data-step="overview" hidden>
+          <p class="fa-step-group">A kategóriák</p>
+          <h2 class="fa-q">Mielőtt elkezdjük, íme a kategóriák!</h2>
+          {
+            overviewGroups.map((group) => (
+              <div class="fa-cat-group">
+                <p class="fa-cat-group-title">{group.title}</p>
+                <ol class="fa-cats">
+                  {group.items.map((c) => (
+                    <li>
+                      <span class="fa-cat-n">{String(c.n).padStart(2, '0')}</span>
+                      <span class="fa-cat-body">
+                        <span class="fa-cat-label">{c.label}</span>
+                        {c.hint && <span class="fa-cat-hint">{c.hint}</span>}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            ))
+          }
+
+          <div class="fa-nav">
+            <button type="button" class="fa-link" data-go="prev">← Vissza</button>
+            <button type="button" class="fa-btn" data-go="next">Mehet! →</button>
+          </div>
+        </section>
+
+        {/* ---------- One step per category ---------- */}
+        {
+          questionSteps.map((c, i) => (
+            <section class="fa-step" data-step="q" data-field={c.id} hidden>
+              <p class="fa-step-group">{c.group}</p>
+              <h2 class="fa-q">
+                <label for={`fa-${c.id}`}>{c.label}</label>
+              </h2>
+              {c.hint && (
+                <p class="fa-qhint" id={`fa-hint-${c.id}`}>
+                  {c.hint}
+                </p>
+              )}
+              <input
+                type="text"
+                id={`fa-${c.id}`}
+                name={c.id}
+                maxlength={FALCON_MAX_ANSWER}
+                autocomplete="off"
+                enterkeyhint={i === questionSteps.length - 1 ? 'next' : 'next'}
+                aria-describedby={c.hint ? `fa-hint-${c.id}` : undefined}
+                placeholder="Írd ide…"
+              />
+              <p class="fa-error" data-error-for={c.id} hidden></p>
+              <div class="fa-nav">
+                <button type="button" class="fa-link" data-go="prev">← Vissza</button>
+                <button type="button" class="fa-btn" data-go="next">Tovább →</button>
+              </div>
+            </section>
+          ))
+        }
+
+        {/* ---------- Closing message ---------- */}
+        <section class="fa-step" data-step="q" data-field="message" hidden>
+          <p class="fa-step-group">Majdnem kész</p>
+          <h2 class="fa-q"><label for="fa-message">{FALCON_MESSAGE.label}</label></h2>
+          <p class="fa-qhint" id="fa-hint-message">Nem kötelező, de szeretjük olvasni.</p>
+          <textarea
+            id="fa-message"
+            name="message"
+            rows="4"
+            maxlength={FALCON_MAX_MESSAGE}
+            aria-describedby="fa-hint-message"
+            placeholder="Bármi, ami eszedbe jut…"></textarea>
+          <div class="fa-nav">
+            <button type="button" class="fa-link" data-go="prev">← Vissza</button>
+            <button type="button" class="fa-btn" data-go="next">Tovább →</button>
+          </div>
+        </section>
+
+        {/* ---------- Review ---------- */}
+        <section class="fa-step" data-step="review" hidden>
+          <p class="fa-step-group">Ellenőrzés</p>
+          <h2 class="fa-q">Ennyi lenne. Jó így?</h2>
+          <p class="fa-qhint">Bármelyik sorra kattintva visszaugorhatsz javítani.</p>
+          {/* Rendered here rather than built in script: Astro scopes the CSS
+              below to elements it compiled, so a row created with
+              createElement would come out unstyled. The script only fills in
+              the answer text and hides the message row when it is blank. */}
+          <ul class="fa-review" id="fa-review">
+            {
+              [...questionSteps, FALCON_MESSAGE].map((f) => (
+                <li data-review-for={f.id}>
+                  <button type="button" class="fa-review-row" data-jump={f.id}>
+                    <span class="fa-review-q">{f.label}</span>
+                    <span class="fa-review-a" data-answer-for={f.id}>
+                      —
+                    </span>
+                  </button>
+                </li>
+              ))
+            }
+          </ul>
+          <div class="fa-nav">
+            <button type="button" class="fa-link" data-go="prev">← Vissza</button>
+            <button type="submit" class="fa-btn" id="fa-send">Szavazatom leadása</button>
+          </div>
+        </section>
+
+        {/* Bots fill every field they find; people never see this one. */}
+        <div class="fa-trap" aria-hidden="true">
+          <label for="fa-website">Weboldal</label>
+          <input type="text" id="fa-website" name="website" tabindex="-1" autocomplete="off" />
+        </div>
+      </form>
+
+      {/* ---------- Done ---------- */}
+      <section class="fa-step fa-done" id="fa-done" hidden>
+        {/* Drawn inline rather than set as an emoji: the site ships no icon
+            font, and currentColor is what lets the mark take the page's pink
+            instead of arriving in a browser's own colours. */}
+        <div class="fa-done-mark">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            {/* Body, with the porthole cut out of it by the even-odd rule. */}
+            <path
+              fill="currentColor"
+              fill-rule="evenodd"
+              d="M12 1.3c2.8 2.6 4.4 6.2 4.4 10 0 1.5-.25 3-.72 4.4H8.32A13.6 13.6 0 0 1 7.6 11.3c0-3.8 1.6-7.4 4.4-10Zm0 5.6a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4Z"
+            />
+            {/* Fins */}
+            <path
+              fill="currentColor"
+              d="M7.75 10.7c-1.9 1.5-3.1 3.8-3.2 6.3l-.05 1.4 3.5-1.7a15 15 0 0 1-.25-6Z"
+            />
+            <path
+              fill="currentColor"
+              d="M16.25 10.7c1.9 1.5 3.1 3.8 3.2 6.3l.05 1.4-3.5-1.7a15 15 0 0 0 .25-6Z"
+            />
+            {/* Exhaust */}
+            <path
+              fill="currentColor"
+              d="M12 15.9c1.15 1.5 1.8 2.9 1.8 4.1 0 1.05-.8 1.7-1.8 1.7s-1.8-.65-1.8-1.7c0-1.2.65-2.6 1.8-4.1Z"
+            />
+          </svg>
+        </div>
+        <h2 class="fa-q">Megvagyunk, köszi!</h2>
+        <p class="fa-lead">
+          A szavazatod elindult felénk. Az eredményt a(z) {PODCAST_NAME} év végi adásában
+          hirdetjük ki. Kövesd a podcastot, nehogy lemaradj róla.
+        </p>
+        <div class="fa-nav fa-nav-center">
+          <a class="fa-btn fa-btn-ghost" href="/podcast/">Podcast →</a>
+          <a class="fa-btn fa-btn-ghost" href="/">Pixelposta →</a>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="fa-notice">
+          Ehhez a szavazáshoz JavaScript kell. Enélkül a voksod a{' '}
+          <a href={FALCON_FORM_VIEW} target="_blank" rel="noopener">Google Űrlapon</a>
+          {' '}keresztül adható le.
+        </p>
+      </noscript>
+
+      {/* Step changes are silent for a screen reader otherwise. */}
+      <p class="visually-hidden" id="fa-live" aria-live="polite"></p>
+    </div>
+  </div>
+</Base>
+
+<script type="application/json" id="fa-config" is:inline set:html={JSON.stringify(clientConfig)} />
+
+<script>
+  type Field = { id: string; entry: string; required: boolean; label: string };
+  type Config = { action: string; deadline: string; pageHistory: string; fields: Field[] };
+
+  const cfgEl = document.getElementById('fa-config');
+  const form = document.getElementById('fa-form') as HTMLFormElement | null;
+
+  if (cfgEl && form) {
+    const cfg: Config = JSON.parse(cfgEl.textContent || '{}');
+    const steps = Array.from(form.querySelectorAll<HTMLElement>('.fa-step'));
+    const done = document.getElementById('fa-done')!;
+    const closed = document.getElementById('fa-closed')!;
+    const rail = document.getElementById('fa-rail')!;
+    const railFill = document.getElementById('fa-rail-fill')!;
+    const railNow = document.getElementById('fa-rail-now')!;
+    const reviewList = document.getElementById('fa-review')!;
+    const live = document.getElementById('fa-live')!;
+    const sendBtn = document.getElementById('fa-send') as HTMLButtonElement;
+
+    const questionSteps = steps.filter((s) => s.dataset.step === 'q');
+    const total = questionSteps.length;
+    let index = 0;
+
+    /** Shown under a required field left blank. One constant so the message
+     *  cannot drift between advancing a step and submitting the ballot. */
+    const EMPTY_MESSAGE = 'Kérlek ne hagyd üresen a mezőt!';
+
+    const fieldOf = (step: HTMLElement) =>
+      step.dataset.field
+        ? (document.getElementById(`fa-${step.dataset.field}`) as
+            | HTMLInputElement
+            | HTMLTextAreaElement
+            | null)
+        : null;
+
+    if (cfg.deadline && Date.now() > Date.parse(cfg.deadline)) {
+      form.hidden = true;
+      closed.hidden = false;
+    }
+
+    const setError = (id: string, message: string | null) => {
+      const el = document.querySelector<HTMLElement>(`[data-error-for="${id}"]`);
+      if (el) {
+        el.textContent = message || '';
+        el.hidden = !message;
+      }
+      const input = document.getElementById(`fa-${id}`);
+      input?.setAttribute('aria-invalid', message ? 'true' : 'false');
+      input?.closest('.fa-step')?.classList.toggle('is-invalid', Boolean(message));
+    };
+
+    const show = (next: number, focus = true) => {
+      index = Math.max(0, Math.min(next, steps.length - 1));
+      steps.forEach((s, i) => {
+        s.hidden = i !== index;
+        s.classList.toggle('is-active', i === index);
+      });
+
+      const step = steps[index];
+      const qNumber = questionSteps.indexOf(step) + 1;
+      const onQuestion = qNumber > 0;
+      // The review screen keeps the rail full rather than hiding it, so the
+      // bar does not vanish right at the finish line.
+      const showRail = onQuestion || step.dataset.step === 'review';
+      rail.hidden = !showRail;
+      if (showRail) {
+        const n = onQuestion ? qNumber : total;
+        railNow.textContent = String(n);
+        railFill.style.width = `${(n / total) * 100}%`;
+      }
+
+      if (step.dataset.step === 'review') buildReview();
+
+      if (focus) {
+        const target = fieldOf(step) || step.querySelector<HTMLElement>('button, a');
+        // preventScroll, then scroll the step itself into view — focusing a
+        // field near the fold otherwise yanks the page mid-animation.
+        target?.focus({ preventScroll: true });
+        step.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+
+      const heading = step.querySelector('.fa-q')?.textContent?.trim();
+      if (heading) live.textContent = onQuestion ? `${qNumber}. ${heading}` : heading;
+    };
+
+    const validateStep = (step: HTMLElement) => {
+      const id = step.dataset.field;
+      if (!id) return true;
+      const field = cfg.fields.find((f) => f.id === id);
+      const value = (fieldOf(step)?.value || '').trim();
+      const bad = Boolean(field?.required) && !value;
+      setError(id, bad ? EMPTY_MESSAGE : null);
+      return !bad;
+    };
+
+    const buildReview = () => {
+      for (const f of cfg.fields) {
+        const value = (
+          document.getElementById(`fa-${f.id}`) as HTMLInputElement | HTMLTextAreaElement
+        )?.value.trim();
+        const row = reviewList.querySelector<HTMLElement>(`[data-review-for="${f.id}"]`);
+        const answer = reviewList.querySelector<HTMLElement>(`[data-answer-for="${f.id}"]`);
+        if (!row || !answer) continue;
+        // An unanswered optional question is not worth a line in a summary.
+        row.hidden = f.id === 'message' && !value;
+        answer.textContent = value || '—';
+        answer.classList.toggle('is-empty', !value);
+      }
+    };
+
+    reviewList.addEventListener('click', (event) => {
+      const id = (event.target as HTMLElement).closest<HTMLElement>('[data-jump]')?.dataset.jump;
+      if (id) show(steps.findIndex((s) => s.dataset.field === id));
+    });
+
+    form.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>('[data-go]');
+      if (!button) return;
+      if (button.dataset.go === 'prev') {
+        show(index - 1);
+        return;
+      }
+      if (validateStep(steps[index])) show(index + 1);
+    });
+
+    // Enter advances from a single-line answer. The textarea is left alone so
+    // a newline stays a newline.
+    form.addEventListener('keydown', (event) => {
+      const key = (event as KeyboardEvent).key;
+      if (key !== 'Enter') return;
+      const target = event.target as HTMLElement;
+      if (target.tagName !== 'INPUT') return;
+      event.preventDefault();
+      if (validateStep(steps[index])) show(index + 1);
+    });
+
+    for (const f of cfg.fields) {
+      document.getElementById(`fa-${f.id}`)?.addEventListener('input', () => {
+        setError(f.id, null);
+      });
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+
+      // Honeypot: only something automated fills a field it cannot see. Act as
+      // though it worked rather than explaining the check.
+      if ((document.getElementById('fa-website') as HTMLInputElement)?.value) {
+        form.hidden = true;
+        rail.hidden = true;
+        done.hidden = false;
+        return;
+      }
+
+      const firstBad = cfg.fields.find(
+        (f) =>
+          f.required &&
+          !(
+            document.getElementById(`fa-${f.id}`) as HTMLInputElement | HTMLTextAreaElement
+          )?.value.trim(),
+      );
+      if (firstBad) {
+        // Jump back to the offending question and let its own message do the
+        // talking — a second, differently worded error on the review screen
+        // the voter is being moved away from would only be noise.
+        setError(firstBad.id, EMPTY_MESSAGE);
+        show(steps.findIndex((s) => s.dataset.field === firstBad.id));
+        return;
+      }
+
+      const body = new URLSearchParams();
+      for (const f of cfg.fields) {
+        const value = (
+          document.getElementById(`fa-${f.id}`) as HTMLInputElement | HTMLTextAreaElement
+        )?.value.trim();
+        if (value) body.append(f.entry, value);
+      }
+      // The form is split into sections, and Google files a response against
+      // the pages it believes were completed. Omit pageHistory and it assumes
+      // page 0 only — the intro, which holds no questions — so the response is
+      // filed with every answer discarded: a row with a timestamp and nothing
+      // else. Listing every page is what makes the answers count.
+      body.append('pageHistory', cfg.pageHistory);
+      body.append('fvv', '1');
+      body.append('submissionTimestamp', '-1');
+
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Küldés…';
+
+      if (cfg.action) {
+        try {
+          await fetch(cfg.action, { method: 'POST', mode: 'no-cors', body });
+        } catch {
+          // An opaque post reports nothing useful, and a failure here is more
+          // often a closed laptop lid than a rejected ballot. Carry on to the
+          // thank-you screen, which offers the real form as a way to be sure.
+        }
+      } else {
+        console.info('[Falcon Awards] rehearsal, nothing sent:', Object.fromEntries(body.entries()));
+      }
+
+      form.hidden = true;
+      rail.hidden = true;
+      done.hidden = false;
+      done.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+
+    show(0, false);
+  }
+</script>
+
+<style>
+  /* ---------- Vice City palette, local to this page ----------
+     Defined here rather than in tokens.css so the page reads the same under
+     all six skins. Everything below is scoped by Astro to .fa-root. */
+  .fa-root {
+    --fa-ink: #FDF2FF;
+    --fa-ink-dim: #B9A8D4;
+    --fa-pink: #FF3D8B;
+    --fa-blue: #35C8FF;
+    --fa-field: rgba(12, 6, 28, 0.5);
+    --fa-edge: rgba(255, 255, 255, 0.14);
+
+    color: var(--fa-ink);
+    background:
+      radial-gradient(120% 70% at 12% 0%, rgba(255, 61, 139, 0.34), transparent 60%),
+      radial-gradient(110% 75% at 92% 8%, rgba(53, 200, 255, 0.26), transparent 62%),
+      radial-gradient(130% 90% at 50% 102%, rgba(123, 77, 255, 0.32), transparent 65%),
+      linear-gradient(176deg, #1B0B33 0%, #120726 48%, #0A0518 100%);
+  }
+
+  /* One question at a time deserves room around it, so the stage fills the
+     window below the sticky nav: the gradient reaches the bottom edge, the
+     footer waits below the fold instead of crowding a half-empty screen, and
+     the step stays optically centred whether it is short or long.
+     100dvh tracks mobile browser chrome as it collapses; the vh line above it
+     is the fallback for anything that does not know dvh. */
+  .fa-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100vh - var(--nav-h));
+    min-height: calc(100dvh - var(--nav-h));
+    padding-top: clamp(28px, 6vw, 52px);
+    padding-bottom: clamp(40px, 8vw, 72px);
+    text-align: center;
+  }
+
+  /* ---------- Progress rail ---------- */
+  .fa-rail {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 30rem;
+    width: 100%;
+    margin: 0 auto clamp(26px, 6vw, 44px);
+  }
+  .fa-rail-track {
+    flex: 1;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .fa-rail-track span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--fa-pink), var(--fa-blue));
+    transition: width 0.32s ease;
+  }
+  .fa-rail-text {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.1em;
+    color: var(--fa-ink-dim);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Steps ---------- */
+  .fa-step {
+    max-width: 34rem;
+    margin: 0 auto;
+    width: 100%;
+  }
+  .fa-step.is-active {
+    animation: fa-in 0.3s ease both;
+  }
+  @keyframes fa-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fa-step.is-active {
+      animation: none;
+    }
+    .fa-rail-track span {
+      transition: none;
+    }
+  }
+
+  .fa-kicker {
+    font-family: var(--font-pixel);
+    font-size: var(--text-micro);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fa-blue);
+    margin: 0 0 16px;
+  }
+  .fa-title {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.8rem, 12vw, 5.2rem);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    margin: 0 0 22px;
+    text-transform: uppercase;
+    background: linear-gradient(104deg, var(--fa-pink) 4%, #FF8AC4 34%, var(--fa-blue) 92%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .fa-title span {
+    display: block;
+  }
+  .fa-lead {
+    font-size: 1.06rem;
+    line-height: 1.66;
+    margin: 0 auto 30px;
+    max-width: 30rem;
+  }
+
+  .fa-step-group {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fa-pink);
+    margin: 0 0 16px;
+  }
+  .fa-q {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.55rem, 5.6vw, 2.3rem);
+    line-height: 1.22;
+    letter-spacing: -0.028em;
+    margin: 0 0 12px;
+  }
+  .fa-q label {
+    cursor: pointer;
+  }
+  .fa-qhint {
+    color: var(--fa-ink-dim);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin: 0 auto 26px;
+    max-width: 28rem;
+  }
+  .fa-q + .fa-step-input,
+  .fa-q + input,
+  .fa-q + textarea {
+    margin-top: 26px;
+  }
+
+  .fa-step input[type='text'],
+  .fa-step textarea {
+    display: block;
+    width: 100%;
+    /* 16px keeps iOS Safari from zooming the viewport on focus. */
+    font-size: 16px;
+    font-family: var(--font-body);
+    text-align: center;
+    color: var(--fa-ink);
+    background: var(--fa-field);
+    border: 1px solid var(--fa-edge);
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .fa-step textarea {
+    text-align: left;
+    resize: vertical;
+    line-height: 1.6;
+  }
+  .fa-step input::placeholder,
+  .fa-step textarea::placeholder {
+    color: rgba(185, 168, 212, 0.5);
+  }
+  .fa-step input:hover,
+  .fa-step textarea:hover {
+    border-color: rgba(255, 255, 255, 0.26);
+  }
+  .fa-step input:focus,
+  .fa-step textarea:focus {
+    outline: none;
+    border-color: rgba(255, 61, 139, 0.75);
+    box-shadow: 0 0 0 3px rgba(255, 61, 139, 0.2);
+  }
+  .fa-step.is-invalid input,
+  .fa-step.is-invalid textarea {
+    border-color: #FF6B6B;
+  }
+  .fa-error {
+    color: #FF9A9A;
+    font-size: 0.88rem;
+    margin: 12px 0 0;
+  }
+
+  /* Off-screen rather than display:none — a field that is not rendered at all
+     is one some bots know to skip. */
+  .fa-trap {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+
+  /* ---------- Step navigation ---------- */
+  .fa-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .fa-nav-center {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .fa-btn {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    text-align: center;
+    color: #170A24;
+    background: linear-gradient(96deg, var(--fa-pink), #FF72B0 52%, var(--fa-blue));
+    border: 0;
+    border-radius: 999px;
+    padding: 15px 28px;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .fa-btn:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+  }
+  .fa-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+    transform: none;
+  }
+  .fa-btn-ghost {
+    color: var(--fa-ink);
+    background: transparent;
+    border: 1px solid var(--fa-edge);
+  }
+  .fa-btn-ghost:hover {
+    border-color: var(--fa-pink);
+    filter: none;
+  }
+  .fa-link {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fa-ink-dim);
+    background: none;
+    border: 0;
+    padding: 12px 4px;
+    cursor: pointer;
+  }
+  .fa-link:hover {
+    color: var(--fa-ink);
+  }
+  /* The intro and the thank-you screen have no Back, so their button would
+     otherwise sit hard against the left edge. */
+  [data-step='intro'] .fa-btn {
+    margin-top: 4px;
+  }
+
+  /* ---------- Overview: the category briefing ----------
+     The page is centred, but eight numbered lines with explanations under
+     them read far better ranged left, so the list sits as a left-aligned
+     block that is itself centred on the page. */
+  .fa-cat-group {
+    margin-top: clamp(22px, 5vw, 32px);
+    text-align: left;
+  }
+  .fa-cat-group-title {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fa-blue);
+    margin: 0 0 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--fa-edge);
+  }
+  .fa-cats {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fa-cats li {
+    display: flex;
+    gap: 13px;
+    padding: 9px 0;
+  }
+  .fa-cat-n {
+    font-family: var(--font-pixel);
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--fa-pink);
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .fa-cat-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fa-cat-label {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .fa-cat-hint {
+    color: var(--fa-ink-dim);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  /* ---------- Review ---------- */
+  .fa-review {
+    list-style: none;
+    margin: 26px 0 0;
+    padding: 0;
+    text-align: left;
+    border-top: 1px solid var(--fa-edge);
+  }
+  .fa-review-row {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    width: 100%;
+    text-align: left;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid var(--fa-edge);
+    padding: 13px 2px;
+    cursor: pointer;
+    color: inherit;
+    font: inherit;
+  }
+  .fa-review-row:hover .fa-review-a {
+    color: var(--fa-blue);
+  }
+  .fa-review-q {
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    letter-spacing: 0.04em;
+    color: var(--fa-ink-dim);
+    line-height: 1.45;
+  }
+  .fa-review-a {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.02rem;
+    line-height: 1.4;
+    transition: color 0.15s ease;
+  }
+  .fa-review-a.is-empty {
+    color: #FF9A9A;
+  }
+
+  /* ---------- Notices and the thank-you screen ---------- */
+  .fa-notice {
+    border: 1px solid var(--fa-edge);
+    border-left: 3px solid var(--fa-pink);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    padding: 15px 18px;
+    margin: 0 auto 30px;
+    max-width: 34rem;
+    text-align: left;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+  .fa-notice a {
+    color: var(--fa-blue);
+  }
+  .fa-done-mark {
+    color: var(--fa-pink);
+    margin-bottom: 16px;
+    line-height: 0;
+  }
+  .fa-done-mark svg {
+    width: 46px;
+    height: 46px;
+    display: inline-block;
+  }
+
+  @media (max-width: 480px) {
+    .fa-nav {
+      flex-direction: column-reverse;
+      gap: 6px;
+    }
+    .fa-nav .fa-btn {
+      width: 100%;
+    }
+    .fa-nav-center {
+      flex-direction: row;
+    }
+    .fa-nav-center .fa-btn {
+      width: auto;
+      flex: 1 1 auto;
+    }
+  }
+</style>
