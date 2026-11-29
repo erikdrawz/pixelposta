@@ -7,18 +7,19 @@
 #
 # To add the cover: drop cover.jpg into this folder and uncomment the line
 # below. Leaving it pointed at a file that does not exist fails the build.
-# cover: ./cover.jpg
+cover: ./cover.jpg
 #
 # To add an article image: drop <slug>.jpg into this folder, using the article's
 # own slug as the filename. No frontmatter change needed. Missing file, no image.
 
 year: 2026
 week: 48
+weekFrom: 47
 date: '2026-11-28'
-title: GTA 6 söpör, az Ubisoft meg AI-t kötelez
-standfirst: A GTA VI négy nap alatt közel 45 millió példányt adott el és megrázta a toplistákat,
-  miközben az Ubisoft fejlesztőitől már azt kérik, indokolják meg, ha nem nyúlnak AI-hoz.
-draft: true
+title: A GTA 6 mindent visz, Xboxon mégis jobban fut
+standfirst: A csapból is a GTA 6 folyik, és jól van ez így — bár ironikus módon, a
+  "Plays best on PS5" marketing ellenére Xboxon fut jobban.
+draft: false
 outro: ""
 signature: — Erik · Pixelposta
 articles:
@@ -29,6 +30,7 @@ articles:
     A Digital Foundry elemzése néhány napja megerősítette, hogy a GTA 6 Xbox Series X-en teljesít jobban, ami némileg feszélyező a Sony számára, hiszen a kiadó kifejezetten "Plays best on PS5" szlogennel marketingelte a játékot. A PS5-ös verzión jóval gyakoribbak a képsebesség-ingadozások, míg az Xbox Series X VRR-támogatása tovább simítja a képet. A különbség a gyakorlatban nem dramatikus, és a cikk maga is leszögezi: a legjobb a GTA 6-ot ott játszani, ahol épp lehetőség van rá.
   source: WindowsCentral
   url: https://www.windowscentral.com/gaming/xbox/confirmed-gta-6-runs-better-on-xbox-series-x-than-ps5
+  imageCredit: 'Kép: WindowsCentral'
 - slug: a-gta-6-fizikai-kiadasa-rekordot-dontott-lemez-nelkul-is
   category: Játékhírek
   title: A GTA 6 fizikai kiadása rekordot döntött, lemez nélkül is
@@ -50,6 +52,7 @@ articles:
     Manni L. Perez, a GTA 6 főszereplőjének, Luciának a hangja egy Instagram-storyn köszönte meg a rajongók meleg fogadtatását a játék megjelenése után. Elárulta, hogy "közel egy évtizede" hozza életbe a karaktert, ami azt jelenti, hogy már a fejlesztés nagyon korai szakaszában szereposztásba kerülhetett. Az NDA miatt ezt egészen a megjelenésig nem erősíthette meg nyilvánosan, és Jason alakítójával, Dylan Rourke-kal együtt csak a launch-napon adtak ki közös nyilatkozatot.
   source: VGC
   url: https://www.videogameschronicle.com/news/lucia-actress-manni-l-perez-claims-she-worked-on-gta-6-for-almost-a-decade/
+  imageCredit: 'Kép: Rockstar Games'
 - slug: a-hollow-knight-silksong-sea-of-sorrow-bovitmenye-december
   category: Játékhírek
   title: 'A Hollow Knight: Silksong Sea of Sorrow bővítménye december 11-én érkezik'
@@ -78,6 +81,7 @@ articles:
     A Circana piackutató cég adatai szerint az októberi amerikai játékeladásokat a Call of Duty: Modern Warfare 4 nyerte, ami már a sorozat 19. egymást követő éve, hogy egy CoD-cím debütáló hónapjában a legtöbbet fogyó játék lett. A Switch 2 hardver szintén az élen járt mind eladott darabszám, mind bevétel tekintetében. A Tomodachi Life: Living the Dream éves listán a 8. helyen áll, és április óta már közel 8,81 millió példányt adtak el belőle globálisan.
   source: NintendoLife
   url: https://www.nintendolife.com/news/2026/11/call-of-duty-modern-warfare-4-tops-best-selling-games-in-october-us
+  imageCredit: 'Kép: Activision'
 - slug: a-wow-forever-15-eve-nem-latott-nezettseget-hozott-es-ez
   category: Játékhírek
   title: 'A WoW: Forever 15 éve nem látott nézettséget hozott, és ez kellemetlen kérdéseket
@@ -93,6 +97,13 @@ articles:
     Úgy tűnik, zátonyra futott a The Simpsons: Hit & Run rajongók által régóta áhított remake-je. A New Radical Games egyik senior játéktervezője, Darren Evenson két napja LinkedIn-en közölte, hogy a stúdió be nem jelentett projektjét törölték, és ő maga is állást keres. Bár a játékot nem nevezte meg, üzenetét hemzsegik a sorozatra és a Scarface-re utaló poénok. Groening még augusztusban, egy D23-panelen ejtette el, hogy az eredeti Hit & Run "valamiféle formában visszatér".
   source: VGC
   url: https://www.videogameschronicle.com/news/the-simpsons-hit-run-remake-may-have-been-cancelled-as-developer-drops-hints-they-were-working-on-it/
+- slug: a-star-wars-galactic-racer-2027-elejen-osztott-kepernyos
+  category: Játékhírek
+  title: 'A Star Wars: Galactic Racer 2027 elején osztott képernyős multiplayer módot kap'
+  body: |
+    A Fuse Games bejelentette, hogy a Star Wars: Galactic Racer jövő év elején egy "Free Play" nevű új móddal bővül, amely osztott képernyős helyi multiplayert hoz a játékba. Egyszerre akár négyen is versenyezhetnek, emberek és CPU-ellenfelek vegyesen, és szabadon választhatják meg a járművet, a karaktert és a pályát. A fejlesztők szerint a funkció technikai kihívást jelentett: négy külön renderelt nézet konzolon különösen megterhelő, hiszen egy 60 fps-es játéknál ez effektíve 240 képkockát jelent másodpercenként.
+  source: RPS
+  url: https://www.rockpapershotgun.com/star-wars-galactic-racer-will-get-local-split-screen-multiplayer-in-early-2027-with-new-free-play-mode-finally-letting-racers-yell-at-one-another-in-a-tangible-space
 - slug: az-xbox-tisztazta-a-project-helix-konzol-lesz-nem-pc
   category: Hardware
   title: 'Az Xbox tisztázta: a Project Helix konzol lesz, nem PC'
@@ -100,6 +111,14 @@ articles:
     Az Xbox következő generációs fejlesztésekért felelős alelnöke, Jason Ronald két hete az Xbox 25. évfordulós magazinjában fejtette ki részletesebben a Project Helix koncepcióját. Álláspontja szerint a gép "konzol, amely PC-s játékokat is képes futtatni", és nem fordítva. Az eszköz négy generáció Xbox-könyvtárát és haladását hozza magával, miközben eltünteti a határt a konzol- és PC-s játékok között. A komponensválság miatt újfajta technológiákat, köztük neurális renderelést kell fejleszteni, az elvárt ár pedig egyelőre $1200 és $1800 közé eshet.
   source: ThisWeekInVideoGames
   url: https://thisweekinvideogames.com/news/xbox-says-project-helix-will-be-a-console-capable-of-playing-games-from-your-pc/
+  imageCredit: 'Kép: Xbox'
+- slug: a-valve-felfuggesztette-a-steam-machine-2tb-os-valtozatanak
+  category: Hardware
+  title: A Valve felfüggesztette a Steam Machine 2TB-os változatának rendelését
+  body: |
+    A Valve nyolc napja közölte, hogy alkatrészhiány miatt egyelőre nem fogad új rendeléseket a Steam Machine 2TB-os verziójára. A korábban foglalást leadók még megkapják a vásárlási lehetőséget, de friss megrendelések várhatóan januárig nem lesznek. A jó hír: a 512GB-os modell most már várólistán való regisztráció nélkül kosárba tehető, bár a készlet korlátozott. A Valve arra is figyelmeztetett, hogy a memória- és tárolóárak rekord mértékben nőnek, ami esetleg újabb áremelkedést hozhat.
+  source: RPS
+  url: https://www.rockpapershotgun.com/valve-are-pausing-steam-machine-2tb-orders-over-supply-constraints-though-the-512gb-model-is-free-of-its-waitlist
 - slug: a-tinybuild-vezere-szerint-a-fejlesztoknek-nem-kell-felniuk
   category: AI & Gaming
   title: A tinyBuild vezére szerint a fejlesztőknek nem kell félniük az AI-klónoktól
@@ -121,6 +140,7 @@ articles:
     Az EA múlt szerdán adta ki azt a frissítést, amellyel a 2023-ban elhunyt John Motson, a FIFA-sorozat egyik első kommentátora visszatér az FC 27-be, mesterségesen újraalkotott hanggal. A kommentárt régi felvételek és generatív AI-eszközök segítségével állították elő, Motson családjának beleegyezésével és anyagi ellentételezés fejében. A stúdió leszögezte: az AI-t nem az élő kommentátorok kiváltására használják, és jövőbeli tervek sem léteznek erre.
   source: ThisWeekInVideoGames
   url: https://thisweekinvideogames.com/news/ea-adding-late-commentator-john-motson-to-fc-27-using-ai-tools/
+  imageCredit: 'Kép: BBC'
 - slug: az-ubisoft-elvarja-a-fejlesztoktol-hogy-indokoljak-miert
   category: AI & Gaming
   title: Az Ubisoft elvárja a fejlesztőktől, hogy indokolják, miért nem használnak AI-t
@@ -142,6 +162,7 @@ articles:
     A CD Projekt múlt héten közzétette a 2026-os harmadik negyedév pénzügyi eredményeit: a bevételek összességében csökkentek, viszont a Witcher 3 Remastered rekordszintű érdeklődést hozott, Steamen 138 ezer egyidejű játékossal. A Cyberpunk 2077 is újra fellendült a Cyberpunk Edgerunners 2. évada után, 187 ezres csúccsal. A cég eközben Sony-partnerséget kötött a Witcher 4 marketingkampányára, a Cyberpunk 2 pedig még nem lépett teljes gyártási fázisba.
   source: ThisWeekInVideoGames
   url: https://thisweekinvideogames.com/news/cd-projekt-notes-historical-high-witcher-engagement-playstation-marketing-partnership-for-witcher-4/
+  imageCredit: 'Kép: CD Projekt Red'
 - slug: a-sony-megnyerte-a-2-6-milliard-dollaros-brit-class-action
   category: Stúdió & Üzlet
   title: A Sony megnyerte a 2,6 milliárd dolláros brit class action pert
@@ -163,6 +184,7 @@ articles:
     Rajongjanak a játékosok bármit a Quantum Break folytatásáért, a Remedy-n nem múlik: a stúdió az X-en tisztázta, hogy a franchise jogai Microsoftnál vannak, és a sequel kérdése is az ő asztalukon landol. A Remedy jelenleg a Max Payne-újítások és a Control-széria körül foglalatoskodik, a Quantum Break pedig továbbra is „befagyva" várakozik, miközben a rajongók több mint tíz év után sem adják fel a reményt.
   source: WindowsCentral
   url: https://www.windowscentral.com/gaming/xbox/remedy-comments-on-quantum-break-2-requests-sequel-decisions-belong-to-microsoft
+  imageCredit: 'Kép: Remedy'
 - slug: a-clair-obscur-vezeto-iroja-juliusban-elhagyta-a-sandfall
   category: Stúdió & Üzlet
   title: A Clair Obscur vezető írója júliusban elhagyta a Sandfall Interactive-ot
@@ -177,6 +199,41 @@ articles:
     A Circana amerikai piacelemző adatai szerint az Xbox Series X|S eladásai októberben 10 százalékkal nőttek darabszámban, dollárban pedig 29 százalékkal, amit részben a GTA 6, részben a Gears of War: E-Day hajtott. A kép azonban korántsem felhőtlen: a globális alkatrészhiány miatt az Xbox kínálata több régióban is szinte elenyésző, Európában különösen érezhető a lemaradás. Közben a PS5 már átlépte a 100 milliós telepített bázist, az Xbox Series X|S nagyjából 40 milliónál jár.
   source: WindowsCentral
   url: https://www.windowscentral.com/gaming/xbox/xbox-hardware-sales-reportedly-surge-on-gta-6-and-gears-of-war-e-day-but-for-how-long
-releases: []
-ajanlo: []
+releases:
+- title: Hela
+  platform: PC, PS5, Xbox, Switch 2
+  date: '12.01'
+- title: Rayman Legends Retold
+  platform: PS5, Xbox, PC, Switch 2
+  date: '12.03'
+- title: Xenoblade Chronicles 3 – Switch 2 Edition
+  platform: Switch 2
+  date: '12.03'
+- title: 'Dragon Quest Monsters: The Withered World'
+  platform: PC, PS5, Xbox, Switch, Switch 2
+  date: '12.03'
+- title: Monster Hunter Wilds
+  platform: Switch 2
+  date: '12.04'
+ajanlo:
+  - title: Tiny Fortress
+    genre: Inkrementális tower defense
+    appid: 4352900
+    description: >-
+      Rövid, de alattomosan addiktív inkrementális játék, amelyben egy pöttöm
+      goblinerődöt védesz az apró szörnyhordáktól. Tornyokat raksz le, az elesett
+      ellenfelekből nyersanyagot gyűjtesz, a képességfán pedig új fejlesztéseket
+      oldasz fel, miközben biomról biomra haladsz. Elég hozzá egyetlen kéz és az
+      egér, a teljes végigjátszás pedig nagyjából 3-4 óra. December 10-én jelenik
+      meg.
+
+  - title: Mini Murder Mysteries
+    genre: Nyugis nyomozós fejtörő
+    appid: 4639520
+    description: >-
+      Kilenc önálló gyilkossági rejtély, csupa klasszikus krimiklisével: poros
+      vidéki kúria, ókori egyiptomi múzeumi tárlat, étterem konyhája, high-tech
+      biokémiai labor. Minden ügyhöz jár egy nyomozótábla, tele bizonyítékkal,
+      tanúvallomással és persze gondosan elhelyezett félrevezetéssel. A vallomásokból
+      következtetési szavakat gyűjtesz, és ezekből rakod össze, ki volt a tettes.
 ---
