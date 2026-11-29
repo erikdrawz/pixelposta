@@ -17,7 +17,7 @@ week: 48
 weekFrom: 47
 date: '2026-11-28'
 title: A GTA 6 mindent visz, Xboxon mégis jobban fut
-standfirst: A csapból is a GTA 6 folyik, és jól van ez így — bár ironikus módon, a
+standfirst: A csapból is a GTA 6 folyik, és jól van ez így. Ironikus módon viszont a
   "Plays best on PS5" marketing ellenére Xboxon fut jobban.
 draft: false
 outro: ""
