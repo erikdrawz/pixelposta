@@ -7,18 +7,19 @@
 #
 # To add the cover: drop cover.jpg into this folder and uncomment the line
 # below. Leaving it pointed at a file that does not exist fails the build.
-# cover: ./cover.jpg
+cover: ./cover.jpg
 #
 # To add an article image: drop <slug>.jpg into this folder, using the article's
 # own slug as the filename. No frontmatter change needed. Missing file, no image.
 
 year: 2026
-week: 50
-date: '2026-12-12'
-title: Marvel's Iron Man és a Yager csődje
-standfirst: 'Az EA bejelentette a 2027-re ígért Marvel''s Iron Man egyjátékos akciókalandot,
-  miközben a Spec Ops: The Line mögötti Yager Development fizetésképtelenséget jelentett be.'
-draft: true
+week: 49
+date: '2026-12-05'
+title: A Valve törölte a Next Festet, az iparág pedig nem hagyja szó nélkül
+standfirst: A Valve törölte a februári Steam Next Festet, mert az AI-jal gyártott játékok
+  özöne bedugította a jóváhagyási rendszert, az iparág pedig máris vitázik azon, hogy ez
+  megoldás vagy menekülés.
+draft: false
 outro: ""
 signature: — Erik · Pixelposta
 articles:
@@ -29,6 +30,7 @@ articles:
     Néhány napja az EA hivatalosan is bemutatta a Marvel's Iron Man című egyjátékos akció-kaland játékot, amelyet a Dead Space remake-éről ismert montréali Motive Studio fejleszt. A trailer megerősítette, hogy a játék 2027-ben érkezik PS5-re, Xbox Series X|S-re és PC-re. A sztori Tony Stark eredetét dolgozza fel, a páncélok testreszabása és a repülés mechanikái kerülnek a középpontba. Részletesebb bemutatót január 20-án tartanak egy Iron Man Direct keretében YouTube-on és Disney+-on.
   source: VGC
   url: https://www.videogameschronicle.com/news/ea-officially-reveals-marvels-iron-man-and-promises-the-game-fans-have-always-dreamed-of/
+  imageCredit: 'Kép: EA'
 - slug: a-state-of-decay-3-jovo-marciusban-indul-pc-n-konzolon-meg
   category: Játékhírek
   title: A State of Decay 3 jövő márciusban indul PC-n, konzolon még várni kell
@@ -43,6 +45,7 @@ articles:
     A retró játékok feltámasztására specializálódott Nightdive Studios bejelentette, hogy felújítja az 1996-os Alien Trilogy-t. Az Alien Trilogy: Definitive Edition PS5-re, PS4-re, Switch 2-re, Xboxra és PC-re érkezik jövőre, és a stúdió saját KEX motorjával készül. Az átdolgozás új sprite-okat, felskálázott mozgóképeket és korlátlan képrátát hoz, miközben az eredeti látvány is visszakapcsolható marad. A játék utoljára 30 éve jelent meg hivatalosan.
   source: VGC
   url: https://www.videogameschronicle.com/news/classic-ps1-shooter-alien-trilogy-is-getting-a-remaster-by-nightdive-studios/
+  imageCredit: 'Kép: Nightdive Studios'
 - slug: a-broken-sword-the-smoking-mirror-reforged-januarra-csuszik
   category: Játékhírek
   title: 'A Broken Sword: The Smoking Mirror Reforged januárra csúszik'
@@ -57,11 +60,12 @@ articles:
     A tajvani korhatár-besorolási hivatal néhány napja felvette a listájára a Star Wars Zero Company Switch 2-es verzióját, ami jellemzően a portok egyik első előjele szokott lenni. Az EA egyelőre hallgat, és konkrét megjelenési dátum sincs, szóval nem érdemes konfirmációként kezelni. A körök taktikai körökre osztott klónháborús játék idén nagy sikert aratott más platformokon, bár PS5-ön teljesítményproblémákkal küzdött.
   source: NintendoLife
   url: https://www.nintendolife.com/news/2026/12/star-wars-zero-company-switch-2-rating-surfaces-in-taiwan
+  imageCredit: 'Kép: EA'
 - slug: jon-a-dispatch-2-evada-a-donteseid-is-atjonnek-az-elso
   category: Játékhírek
   title: Jön a Dispatch 2. évada, a döntéseid is átjönnek az első részből
   body: |
-    Az AdHoc Studio három napja, a Dispatch egyéves évfordulóját ünneplő Los Angeles-i rendezvényen bejelentette, hogy készül a szeretett szuperhős-dráma második évada. Egyelőre nagyon korai fejlesztési fázisban jár a projekt: annyit tudni, hogy az első rész sztorija folytatódik, az ott hozott döntések befolyásolják az új szezont, és a Critical Role csapata is visszatér. Platformokról és megjelenési dátumról még nem ejtett szót a stúdió.
+    Az AdHoc Studio néhány napja, a Dispatch egyéves évfordulóját ünneplő Los Angeles-i rendezvényen bejelentette, hogy készül a szeretett szuperhős-dráma második évada. Egyelőre nagyon korai fejlesztési fázisban jár a projekt: annyit tudni, hogy az első rész sztorija folytatódik, az ott hozott döntések befolyásolják az új szezont, és a Critical Role csapata is visszatér. Platformokról és megjelenési dátumról még nem ejtett szót a stúdió.
   source: NintendoLife
   url: https://www.nintendolife.com/news/2026/12/dispatch-will-serve-up-more-superhero-drama-in-upcoming-season-2
 - slug: a-resident-evil-requiem-dlc-je-siman-halad-elore
@@ -75,16 +79,25 @@ articles:
   category: AI & Gaming
   title: A Valve lefújta a februári Steam Next Fest-et a játékdömping miatt
   body: |
-    A Valve múlt héten bejelentette, hogy törli a 2027 februárjára tervezett Steam Next Fest-et. Az ok: az AI-asszisztált játékok özönének köszönhetően az októberi rendezvényen már több mint 8000 demó volt elérhető, ami duplája a júniusi számnak, és a jóváhagyási folyamat teljesen bedugult. A Valve most új eszközöket fejleszt, személyzetet vesz fel, és a júniusi Next Fest-re ígér személyre szabottabb játékajánlókat.
+    A Valve hétfőn bejelentette, hogy törli a 2027 februárjára tervezett Steam Next Fest-et. Az ok: az AI-asszisztált játékok özönének köszönhetően az októberi rendezvényen már több mint 8000 demó volt elérhető, ami duplája a júniusi számnak, és a jóváhagyási folyamat teljesen bedugult. A Valve most új eszközöket fejleszt, személyzetet vesz fel, és a júniusi Next Fest-re ígér személyre szabottabb játékajánlókat.
   source: ThisWeekInVideoGames
   url: https://thisweekinvideogames.com/news/valve-cancels-steam-next-fest-february-2027-to-address-substantial-increase-in-games/
+  imageCredit: 'Kép: Valve'
+- slug: az-iparag-reagalt-a-next-fest-torlesere-a-valve-a-tuneteket
+  category: AI & Gaming
+  title: 'Az iparág reagált a Next Fest törlésére: a Valve a tüneteket kezeli'
+  body: |
+    A GamesIndustry.biz több indie kiadót és fejlesztőt kérdezett meg a Valve döntéséről, és a vélemények élesen megoszlanak. A leghangosabb kritikus Mike Rose, a No More Robots vezetője, aki négy játékkal nevezett volna: szerinte a Valve ahelyett, hogy az AI-szeméttel foglalkozna, inkább mindenki más lábát vágta le, a bejelentés pedig meg sem említi a problémát. Három dolgot javasol: több embert a torlódás felszámolására, magasabb nevezési díjat, és az egyértelműen AI-generált játékok kitiltását. Mások megértőbbek. Dan Marshall (Size Five Games) szerint a lépés teljesen észszerű, Stuart Dinsey (Curve Digital) pedig kifejezetten örül a szünetnek. Rita Lebedeva (Critical Reflex) a helyzet iróniáját emeli ki: a játékfelfedezésről szóló fesztivál fulladt bele a játékok özönébe.
+  source: GamesIndustry
+  url: https://www.gamesindustry.biz/they-cut-off-everyone-elses-legs-instead-of-dealing-with-the-actual-problem-the-industry-reacts-to-valve-cancelling-steam-next-fest
 - slug: a-spec-ops-the-line-fejlesztoje-fizeteskeptelenseget
   category: Stúdió & Üzlet
   title: 'A Spec Ops: The Line fejlesztője fizetésképtelenséget jelentett be'
   body: |
-    A berlini Yager Development múlt héten fizetésképtelenségi eljárást kezdeményezett a berlini bíróságon. A stúdió a 2012-es Spec Ops: The Line kritikai sikere óta sorozatos kudarcokat szenvedett el: kirúgták őket a Dead Island 2-ről, a Sega Hyenas projektje törlésre került, saját játékuk, The Cycle: Frontier pedig 2023-ban bezárt, mert nem volt nyereséges. A közel 130 fős, 1999-ben alapított stúdió jelenleg a Dune: Awakening társfejlesztőjeként dolgozik.
+    A berlini Yager Development néhány napja fizetésképtelenségi eljárást kezdeményezett a berlini bíróságon. A stúdió a 2012-es Spec Ops: The Line kritikai sikere óta sorozatos kudarcokat szenvedett el: kirúgták őket a Dead Island 2-ről, a Sega Hyenas projektje törlésre került, saját játékuk, The Cycle: Frontier pedig 2023-ban bezárt, mert nem volt nyereséges. A közel 130 fős, 1999-ben alapított stúdió jelenleg a Dune: Awakening társfejlesztőjeként dolgozik.
   source: ThisWeekInVideoGames
   url: https://thisweekinvideogames.com/news/spec-ops-the-line-developer-files-for-insolvency/
+  imageCredit: 'Kép: Yager'
 - slug: a-microsoft-vevot-talalt-az-arkane-lyonra-a-blade-jatek
   category: Stúdió & Üzlet
   title: A Microsoft vevőt talált az Arkane Lyonra, a Blade-játék megmarad
@@ -106,6 +119,43 @@ articles:
     A Doom atyja, John Romero tavaly súlyos csapást szenvedett: a Microsoft 9000 feletti elbocsátási hulláma az ő AAA-shooterét is elvitte, és a Romero Games csapatának több mint 90%-át le kellett köszönteni. Hat nappal ezelőtt azonban londoni színpadon számolt be az újrakezdésről: van kiadó, van új játék, és a stúdió kisebb, de teljesen független marad. "Nincs menedzsmentréteg, mindenki a játékon dolgozik" – mondta, hozzátéve, hogy pontosan ezt szerette volna.
   source: TheGameBusiness
   url: https://www.thegamebusiness.com/p/john-romero-were-not-going-back-to
-releases: []
-ajanlo: []
+  imageCredit: 'Kép: TheGameBusiness'
+releases:
+- title: Stronghold 4
+  platform: PC
+  date: '12.07'
+- title: Riders Republic
+  platform: Switch 2
+  date: '12.09'
+- title: Attack on Titan 3
+  platform: PC, PS5, Xbox, Switch 2
+  date: '12.10'
+- title: Professor Layton and the New World of Steam
+  platform: Switch, Switch 2
+  date: '12.10'
+- title: Path of Exile 2 (1.0)
+  platform: PC, PS5, Xbox
+  date: '12.11'
+ajanlo:
+  - title: Act Normal
+    genre: Többjátékos bújócska
+    appid: 4929280
+    description: >-
+      Mindenki egyformán néz ki, és pontosan ez a lényeg. A tömegben NPC-k
+      sétálnak, köztük pedig valódi játékosok bujkálnak, akiket kizárólag a
+      viselkedésükről lehet kiszúrni. Mozogj természetesen, ne hívd fel magadra a
+      figyelmet, és közben figyeld, ki lép egy kicsivel túl céltudatosan. A
+      játékmódok folyton átrendezik a szerepeket: hol te bujkálsz, hol te keresel.
+      December 15-én jelenik meg.
+
+  - title: Best American Point-And-Click Adventury
+    genre: Komikus kalandjáték-antológia
+    appid: 4924860
+    description: >-
+      Négy rövid, nyolcvanas-kilencvenes évek stílusában megírt point-and-click
+      kaland egy csomagban, mindegyiket az Onion és a ClickHole szerzői jegyzik.
+      Az egyikben cigarettát kell lekérned egy kocsmában, ahol már mindenki unja a
+      pofádat, a másikban Doc Hollidayként szítasz viszályt a városka testvérpárjai
+      között, a harmadikban pedig az a feladat, hogy rúgasd ki magad a Colonial
+      Williamsburg-i munkahelyedről. Régi formanyelv, mai humorral.
 ---

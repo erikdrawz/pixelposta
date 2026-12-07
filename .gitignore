@@ -19,3 +19,11 @@ site/node_modules/
 site/dist/
 site/.astro/
 pixelposta-styles-mockup-v10.html
+
+# Scratch renders dropped here by tooling runs — never part of the site.
+Claude outputs/
+
+# Instagram carousels. The renderer, its template, the fonts and each post's
+# post.yaml and source images are source and belong in the repo; what a render
+# run spits out does not.
+instagram/posts/*/out/
