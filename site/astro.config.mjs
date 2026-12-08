@@ -20,6 +20,7 @@ export default defineConfig({
     format: 'directory',
   },
   // Article and cover images are committed as JPGs and optimised to WebP at
-  // build time by Astro's <Image>. Steam capsule art is deliberately outside
-  // the asset pipeline — it is hotlinked at runtime (see GemCard.astro).
+  // build time by Astro's <Image>. Steam capsule art goes through the same
+  // pipeline: it is committed as ajanlo-<appid>.jpg beside the issue, not
+  // hotlinked (see GemCard.astro for why it cannot be fetched by URL alone).
 });
