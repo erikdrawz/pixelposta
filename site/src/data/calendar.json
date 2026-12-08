@@ -1,6 +1,6 @@
 {
   "year": 2026,
-  "generated": "2026-11-30",
+  "generated": "2026-12-07",
   "dated": [
     {
       "title": "Quarantine Zone: The Last Check",
@@ -1829,6 +1829,16 @@
       "openCriticId": null
     },
     {
+      "title": "Apple Crumble",
+      "platforms": [
+        "PC"
+      ],
+      "earlyAccess": false,
+      "date": "2026-12-02",
+      "score": null,
+      "openCriticId": null
+    },
+    {
       "title": "Blind Descent",
       "platforms": [
         "PC"
@@ -1857,16 +1867,6 @@
       ],
       "earlyAccess": false,
       "date": "2026-12-02",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "Apple Crumble",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-12-03",
       "score": null,
       "openCriticId": null
     },
@@ -1933,20 +1933,6 @@
       "title": "The Journey Home",
       "platforms": [
         "PC"
-      ],
-      "earlyAccess": false,
-      "date": "2026-12-03",
-      "score": null,
-      "openCriticId": null
-    },
-    {
-      "title": "The Road of Dust and Sorrow",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Switch",
-        "Switch 2",
-        "Xbox"
       ],
       "earlyAccess": false,
       "date": "2026-12-03",
@@ -2167,38 +2153,6 @@
     }
   ],
   "tbc": [
-    {
-      "title": "About Fishing",
-      "platforms": [
-        "PC"
-      ],
-      "earlyAccess": false
-    },
-    {
-      "title": "Fate Trigger",
-      "platforms": [
-        "PC",
-        "PS5",
-        "Xbox"
-      ],
-      "earlyAccess": false
-    },
-    {
-      "title": "Glaciered",
-      "platforms": [
-        "PC",
-        "Switch 2"
-      ],
-      "earlyAccess": false
-    },
-    {
-      "title": "Kyoto Xanadu",
-      "platforms": [
-        "Switch",
-        "Switch 2"
-      ],
-      "earlyAccess": false
-    },
     {
       "title": "Serial World",
       "platforms": [
