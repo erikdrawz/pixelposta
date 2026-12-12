@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import KiemeltPanel from './KiemeltPanel.astro';
-import { paragraphs } from '../utils/format';
+import { prose } from '../utils/format';
 
 interface Props {
   title: string;
@@ -18,7 +18,7 @@ const { title, body, source, url, kiemelt, image, imageCredit } = Astro.props;
 // Block order is fixed: headline → Kiemelt → body → image → source.
 // An article with both a Kiemelt panel and an image is the densest block
 // allowed; aim for roughly three images per ten articles.
-const paras = paragraphs(body);
+const blocks = prose(body);
 ---
 
 <article>
@@ -27,7 +27,22 @@ const paras = paragraphs(body);
 
   {kiemelt && <KiemeltPanel text={kiemelt} />}
 
-  {paras.map((p) => <p>{p}</p>)}
+  {
+    blocks.map((block) =>
+      block.kind === 'ul' ? (
+        <ul>
+          {block.items.map((item) => (
+            <li>
+              {item.label !== null && <span class="li-label">{item.label}: </span>}
+              <span class="li-value">{item.value}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>{block.text}</p>
+      ),
+    )
+  }
 
   {
     image && (
@@ -75,6 +90,25 @@ const paras = paragraphs(body);
   }
   article p {
     margin: 0 0 18px;
+  }
+  /* Matches the paragraph rhythm above: same bottom margin, and the marker
+     hangs in the gutter so the text column stays flush with the prose. */
+  article ul {
+    margin: 0 0 18px;
+    padding-left: 1.15em;
+    list-style-type: disc;
+  }
+  article li {
+    margin: 0 0 6px;
+  }
+  /* The named thing in a "label: value" item, set in the skin's accent so a
+     roster of winners or nominees can be scanned by title alone. */
+  article li .li-value {
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+  article li:last-child {
+    margin-bottom: 0;
   }
   /* The source line is a block for extractors' sake, not for spacing. */
   article p.src-line {

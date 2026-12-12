@@ -4,6 +4,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { CATEGORIES } from '../../content.config';
 import Base from '../../layouts/Base.astro';
 import ArticleBlock from '../../components/ArticleBlock.astro';
+import Cover from '../../components/Cover.astro';
 import GemCard from '../../components/GemCard.astro';
 import PrevIssue from '../../components/PrevIssue.astro';
 import ReleaseTable from '../../components/ReleaseTable.astro';
@@ -13,7 +14,7 @@ import RadarBlock from '../../components/RadarBlock.astro';
 import PodcastBlock from '../../components/PodcastBlock.astro';
 import { articleImage, gemImage } from '../../utils/images';
 import { SITE_NAME, SUBSTACK_URL } from '../../consts';
-import { issueCounts, paragraphs, publishedIssues, weekLabel } from '../../utils/format';
+import { issueCounts, prose, publishedIssues, weekLabel, weekRange } from '../../utils/format';
 
 interface Props {
   issue: CollectionEntry<'issues'>;
@@ -54,7 +55,7 @@ const rovatok: Rovat[] = [
   ...(hasAjanlo ? [{ id: 'ajanlo', name: 'Ajánló', count: `${counts.ajanlo} játék` }] : []),
 ];
 
-const outroParas = paragraphs(outro);
+const outroBlocks = prose(outro);
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const siteUrl = new URL('/', Astro.site).href;
@@ -96,9 +97,19 @@ const jsonLd = {
     <div class="wrap">
       <a class="back" href="/">← Összes szám</a>
       <p class="eyebrow">{weekLabel(year, week, weekFrom)}</p>
-      {/* TRIAL: visible issue title switched off — see IssueHero.astro. */}
+      {/* TRIAL: visible issue title switched off — see IssueHero.astro. The
+          cover carries the wordmark, so an h1 above it only said it twice. */}
       {/* <h1>{title}</h1> */}
       <h1 class="visually-hidden">{title}</h1>
+      {/* The same cover and standfirst the home page hero leads with. Not
+          wrapped in a link the way IssueHero's are: this is that page. */}
+      <Cover
+        cover={cover}
+        alt={`${title} — borító`}
+        mark="PIXELPOSTA"
+        submark={`${year} · ${weekRange(week, weekFrom)}. HÉT`}
+      />
+      <p class="lead">{standfirst}</p>
     </div>
   </header>
 
@@ -132,13 +143,24 @@ const jsonLd = {
     }
 
     {
-      outroParas.length > 0 && (
+      outroBlocks.length > 0 && (
         <section class="outro-section">
           <div class="wrap prose">
             <SectionHead label="Zárás" />
-            {outroParas.map((p) => (
-              <p>{p}</p>
-            ))}
+            {outroBlocks.map((block) =>
+              block.kind === 'ul' ? (
+                <ul>
+          {block.items.map((item) => (
+                                    <li>
+                                      {item.label !== null && <span class="li-label">{item.label}: </span>}
+                                      <span class="li-value">{item.value}</span>
+                                    </li>
+                                  ))}
+                </ul>
+              ) : (
+                <p>{block.text}</p>
+              ),
+            )}
             <div class="sig">{signature}</div>
           </div>
         </section>
@@ -293,13 +315,23 @@ const jsonLd = {
 </script>
 
 <style>
-  /* TRIAL: tightened once the title, standfirst and byline came out — the old
-     spacing was sized around an h1 that is no longer there. */
+  /* Sized around the cover, not around the h1 that used to sit here: the
+     visible title is still off (see the template), but the cover and
+     standfirst below it mirror the home page hero. */
   .masthead {
     padding: 34px 0 0;
   }
   .masthead .eyebrow {
-    margin-bottom: 26px;
+    margin-bottom: 18px;
+  }
+  /* Matches IssueHero's .hero-lead so the issue reads the same either side of
+     the click. */
+  .masthead .lead {
+    font-size: 1.14rem;
+    line-height: 1.62;
+    max-width: var(--measure);
+    margin: 26px 0 0;
+    color: var(--ink);
   }
   .masthead h1 {
     font-family: var(--font-display);

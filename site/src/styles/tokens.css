@@ -17,6 +17,19 @@
   --accent: #B8801F;
   --mark: #A63A28;
 
+  /*
+   * --accent at body-text contrast. --accent is tuned for small mono labels
+   * and rules, where WCAG's 4.5:1 for body copy does not apply; set a run of
+   * 17px prose in it on --bg and the light palette lands at 3.25:1. Anything
+   * that colours a whole phrase of reading text uses this instead.
+   *
+   * It resolves to --accent everywhere by default, so each skin's own accent
+   * carries through untouched (dark 8.2:1, 98 8.8:1, xp 5.9:1, winamp 9.5:1,
+   * nostromo 11.5:1 - all already clear). Only the light palette, which is
+   * the one that fails, overrides it below.
+   */
+  --accent-ink: var(--accent);
+
   --font-display: 'Archivo Variable', system-ui, sans-serif;
   --font-body: 'Literata Variable', Georgia, serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
@@ -34,6 +47,11 @@
   --text-lead: 1.17rem;
   --text-meta: 12.5px;
   --text-micro: 11px;
+}
+
+/* The one palette whose accent is too pale for prose: 5.44:1 on --bg. */
+:root[data-skin-id='light'] {
+  --accent-ink: #8A5E12;
 }
 
 [data-theme='dark'] {

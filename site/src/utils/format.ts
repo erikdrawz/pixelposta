@@ -97,12 +97,71 @@ export function issueUrl(issue: Issue): string {
   return `/${issue.data.year}/${issue.data.week}/`;
 }
 
-/** Split editor prose into paragraphs on blank lines. */
-export function paragraphs(text: string): string[] {
+/**
+ * One block of editor prose: a paragraph, or a bullet list.
+ *
+ * Deliberately not markdown. Bodies are plain text everywhere else, and a
+ * field that honours `- ` but not `**bold**` or `[links](…)` invites exactly
+ * the bug report that half-markdown always invites. Lists earn the exception
+ * because award winners, nominee rosters and spec sheets read badly as prose.
+ */
+export type ProseBlock =
+  | { kind: 'p'; text: string }
+  | { kind: 'ul'; items: ListItem[] };
+
+/**
+ * A list item, optionally split into a label and the thing being named.
+ *
+ * "Best RPG: The Blood of Dawnwalker" is a label and a game; the renderer
+ * sets the game in the skin's accent colour so a long roster of winners or
+ * nominees can be scanned by title. `label` is null when the item has no
+ * such split and the whole line is the value.
+ */
+export type ListItem = { label: string | null; value: string };
+
+/** A list item marker at the start of a line: "- item" or "* item". */
+const BULLET = /^[-*][ \t]+/;
+
+/**
+ * "Label: value", where the label is a short phrase rather than a sentence.
+ *
+ * The label may not contain `.`, `!`, `?` or a second `:`, which keeps prose
+ * that merely happens to contain a colon from being split, and makes the
+ * first colon the separator: "Best Art Direction: The Legend of Zelda:
+ * Ocarina of Time" labels correctly and keeps the subtitle in the value.
+ */
+const LABELLED = /^([^.!?:]+):[ \t]+(.+)$/;
+
+function listItem(line: string): ListItem {
+  const m = LABELLED.exec(line);
+  return m ? { label: m[1], value: m[2] } : { label: null, value: line };
+}
+
+/**
+ * Split editor prose into blocks on blank lines.
+ *
+ * A block becomes a list only when *every* one of its lines is bulleted, so a
+ * paragraph that merely wraps onto a line starting with a dash stays a
+ * paragraph. Within a paragraph, single newlines collapse to spaces: the
+ * YAML block scalars these come from wrap at the source width, and those
+ * wraps are not meaningful.
+ */
+export function prose(text: string): ProseBlock[] {
   return text
     .split(/\n\s*\n/)
-    .map((p) => p.trim().replace(/\s*\n\s*/g, ' '))
-    .filter(Boolean);
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block): ProseBlock => {
+      const lines = block
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+
+      if (lines.every((line) => BULLET.test(line))) {
+        return { kind: 'ul', items: lines.map((line) => listItem(line.replace(BULLET, ''))) };
+      }
+      return { kind: 'p', text: block.replace(/\s*\n\s*/g, ' ') };
+    });
 }
 
 function countWords(text: string): number {

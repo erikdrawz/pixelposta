@@ -54,7 +54,8 @@ const issues = defineCollection({
       // editor wants to override it.
       readingMinutes: z.number().optional(),
 
-      // Editor-written, Hírek rovat only. Blank lines separate paragraphs.
+      // Editor-written, Hírek rovat only. Blank lines separate paragraphs; a
+      // block of lines that all start with "- " renders as a bullet list.
       // There is deliberately no `intro`: the newsletter opens with one, the
       // site does not — the standfirst already does that job here.
       outro: z.string().default(''),
@@ -65,6 +66,8 @@ const issues = defineCollection({
           slug: z.string(), // also the article image filename stem
           category: z.enum(CATEGORIES),
           title: z.string(),
+          // Plain text. Blank lines separate paragraphs; a block of lines
+          // that all start with "- " renders as a bullet list. No markdown.
           body: z.string(),
           source: z.string(),
           url: z.url(),
