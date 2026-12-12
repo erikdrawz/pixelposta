@@ -4,7 +4,6 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { CATEGORIES } from '../../content.config';
 import Base from '../../layouts/Base.astro';
 import ArticleBlock from '../../components/ArticleBlock.astro';
-import Cover from '../../components/Cover.astro';
 import GemCard from '../../components/GemCard.astro';
 import PrevIssue from '../../components/PrevIssue.astro';
 import ReleaseTable from '../../components/ReleaseTable.astro';
@@ -14,7 +13,7 @@ import RadarBlock from '../../components/RadarBlock.astro';
 import PodcastBlock from '../../components/PodcastBlock.astro';
 import { articleImage, gemImage } from '../../utils/images';
 import { SITE_NAME, SUBSTACK_URL } from '../../consts';
-import { issueCounts, prose, publishedIssues, weekLabel, weekRange } from '../../utils/format';
+import { issueCounts, prose, publishedIssues, weekLabel } from '../../utils/format';
 
 interface Props {
   issue: CollectionEntry<'issues'>;
@@ -101,14 +100,9 @@ const jsonLd = {
           cover carries the wordmark, so an h1 above it only said it twice. */}
       {/* <h1>{title}</h1> */}
       <h1 class="visually-hidden">{title}</h1>
-      {/* The same cover and standfirst the home page hero leads with. Not
-          wrapped in a link the way IssueHero's are: this is that page. */}
-      <Cover
-        cover={cover}
-        alt={`${title} — borító`}
-        mark="PIXELPOSTA"
-        submark={`${year} · ${weekRange(week, weekFrom)}. HÉT`}
-      />
+      {/* The standfirst only: the cover stays on the home page hero and in
+          the social card. With the visible h1 off, this is the page's
+          headline, so it is set heavier and larger than body copy. */}
       <p class="lead">{standfirst}</p>
     </div>
   </header>
@@ -315,22 +309,28 @@ const jsonLd = {
 </script>
 
 <style>
-  /* Sized around the cover, not around the h1 that used to sit here: the
-     visible title is still off (see the template), but the cover and
-     standfirst below it mirror the home page hero. */
+  /* Sized around the standfirst, which is what opens the page: the visible
+     title is off (see the template) and the cover is home-page only. */
   .masthead {
-    padding: 34px 0 0;
+    /* The bottom gap used to come from the eyebrow's margin, and briefly from
+       the cover; with the standfirst last it has to be set here. */
+    padding: 34px 0 28px;
   }
   .masthead .eyebrow {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
   }
-  /* Matches IssueHero's .hero-lead so the issue reads the same either side of
-     the click. */
+  /* Deliberately heavier than IssueHero's .hero-lead. There the cover is the
+     thing you look at and the standfirst is a caption under it; here there is
+     no cover and the h1 is hidden, so this carries the top of the page on its
+     own and is sized to do it. Still the body serif, not the display face: it
+     is a standfirst, not a second headline. */
   .masthead .lead {
-    font-size: 1.14rem;
-    line-height: 1.62;
+    font-size: clamp(1.26rem, 2.4vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.44;
+    letter-spacing: -0.011em;
     max-width: var(--measure);
-    margin: 26px 0 0;
+    margin: 0;
     color: var(--ink);
   }
   .masthead h1 {
