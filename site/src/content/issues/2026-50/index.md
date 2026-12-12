@@ -7,7 +7,7 @@
 #
 # To add the cover: drop cover.jpg into this folder and uncomment the line
 # below. Leaving it pointed at a file that does not exist fails the build.
-# cover: ./cover.jpg
+cover: ./cover.jpg
 #
 # To add an article image: drop <slug>.jpg into this folder, using the article's
 # own slug as the filename. No frontmatter change needed. Missing file, no image.
@@ -16,10 +16,9 @@ year: 2026
 week: 50
 date: '2026-12-12'
 title: BioShock visszatér, és Lady Gaga a Witcher 4 főgonosza
-standfirst: 'A The Game Awards 2026 legnagyobb meglepetései: a 2K Games egyszerre három BioShock
-  projektet jelentett be, miközben a CD Projekt Red felfedte, hogy Lady Gaga alakítja a The
-  Witcher 4 főantagonistáját.'
-draft: true
+standfirst: 'Három új BioShock játék érkezik, Lady Gaga a fantasztikusan kinéző új Witcher 4
+  trailerben, a GTA 6 pedig tarolt a The Game Awards-on.'
+draft: false
 outro: ""
 signature: — Erik · Pixelposta
 articles:
@@ -30,39 +29,51 @@ articles:
     A The Game Awards-on a CD Projekt RED új mozgóképes trailert mutatott be a The Witcher 4-hez, és egyben leleplezte a játék főantagonistáját: Lady Gaga alakítja Aurelia Vanderhoffot, Cintra nilfgaard helytartóját, aki sötét titkot rejteget. A visszatérő Iorveth mellett Matthew Lewis (Harry Potter) és Travis Fimmel is szerepet kap. A játék 2028-ban érkezik PS5-re, Xbox Series X|S-re, Steamre és Battle.netre.
   source: WindowsCentral
   url: https://www.windowscentral.com/gaming/the-witcher-4-blows-minds-with-new-trailer-as-lady-gaga-takes-lead-villain-role
+  imageCredit: 'Kép: CD Projekt Red'
 - slug: a-kotor-remake-megis-el-xbox-series-x-s-es-switch-2-verzio
   category: Játékhírek
   title: 'A KOTOR Remake mégis él: Xbox Series X/S és Switch 2 verzió is jön'
   body: |
-    A The Game Awards egyik meglepetése a Star Wars: Knights of the Old Republic Remake volt, amely 2021-es bejelentése óta szinte eltűnt a süllyesztőben. A Saber Interactive-nél készülő játék cinematic trailere megerősítette, hogy a korábban PS5-kizárólagosnak bejelentett cím Xbox Series X/S-re és Nintendo Switch 2-re is megjelenik. A főszereplő hangját Ben Starr (Final Fantasy 16) és Alix Wilton Regan (Tomb Raider) adja, Bastila Shan szerepét pedig Jennifer Hale visszatérő szinkronszínész tölti be. Megjelenési dátum egyelőre nem hangzott el.
+    A The Game Awards egyik meglepetése a Star Wars: Knights of the Old Republic Remake volt, amely 2021-es bejelentése óta szinte eltűnt a süllyesztőben. A Saber Interactive-nél készülő játék cinematic trailere megerősítette, hogy a korábban PS5-kizárólagosnak bejelentett cím Xbox Series X/S-re és Nintendo Switch 2-re is megjelenik. A főszereplő hangját Ben Starr (Final Fantasy 16) és Alix Wilton Regan (Tomb Raider) adja, Bastila Shan szerepét pedig Jennifer Hale visszatérő szinkronszínész tölti be. A VGC szerint a játék 2027-ben jelenik meg, és az első naptól elérhető lesz Xbox Game Passen.
   source: VGC
   url: https://www.videogameschronicle.com/news/star-wars-knights-of-the-old-republic-remake-trailer-confirms-2027-release-xbox-game-pass-on-day-one/
-- slug: a-gta-6-soporte-be-az-idei-the-game-awards-dijait
-  category: Játékhírek
-  title: A GTA 6 söpörte be az idei The Game Awards díjait
-  body: |
-    A tegnap esti The Game Awards gálán a Grand Theft Auto VI volt az est nagy győztese: a Rockstar játéka 8 díjat nyert, köztük az Év Játéka elismerést, amelyet olyan versenyzőkkel szemben szerzett meg, mint a Control Resonant vagy a Zelda: Ocarina of Time remake. A másik nagy nyertes a House House indie stúdiója volt a Big Walkkal, amely 3 díjat vitt haza. A bejelentések között szerepelt a BioShock Memento Mori, az első BioShock remake-je, és kiderült, hogy Lady Gaga is feltűnik majd a The Witcher 4-ben.
-  source: VGC
-  url: https://www.videogameschronicle.com/news/the-game-awards-2026-complete-list-of-winners-as-gta-6-wins-game-of-the-year-and-7-more-awards/
+  imageCredit: 'Kép: Saber Interactive'
 - slug: a-bioshock-visszater-remake-uj-resz-es-legacy-collection-a
   category: Játékhírek
   title: 'A BioShock visszatér: remake, új rész és Legacy Collection a Game Passen'
   body: |
-    13 év csend után a The Game Awards 2026-on egyszerre három BioShock-bejelentés érkezett. Az eredeti 2007-es játék remakeje 2028-ban jelenik meg Xbox Series X|S-re, PS5-re és PC-re, modernizált grafikával, tighter irányítással, és új titkokkal megtűzdelve. Emellett bejelentették a BioShock Memento Morit, az első teljesen új részt 2013 óta, bár erről egyelőre csak teaser trailer és néhány mondat áll rendelkezésre. A BioShock: Legacy Collection pedig már most elérhető Game Passen.
+    13 év csend után a The Game Awards 2026-on egyszerre három BioShock-bejelentés érkezett. Az eredeti 2007-es játék remakeje 2028-ban jelenik meg Xbox Series X|S-re, PS5-re és PC-re, modernizált grafikával, feszesebb irányítással, és új titkokkal megtűzdelve. Emellett bejelentették a BioShock Memento Morit, az első teljesen új részt 2013 óta, bár erről egyelőre csak teaser trailer és néhány mondat áll rendelkezésre. A BioShock: Legacy Collection pedig már most elérhető Game Passen.
   source: WindowsCentral
   url: https://www.windowscentral.com/gaming/bioshock-remake-memento-mori-legacy-collection-announced
+  imageCredit: 'Kép: 2K Games'
 - slug: a-gta-vi-soporte-a-2026-os-the-game-awards-dijait
   category: Játékhírek
   title: A GTA VI söpörte a 2026-os The Game Awards díjait
   body: |
-    A tegnap este megrendezett 2026-os The Game Awards gálán a Grand Theft Auto VI nyerte az Év Játéka díjat. A Rockstar Games címe nyolc kategóriában kapott jelölést, és az összes győzelmet bezsebelték egy kivételével: a Best Art Direction a The Legend of Zelda: Ocarina of Time-nak jutott. A Best Performance díjat Manni L. Perez vette át Lucia megformálásáért, akinek szerepléséről korábban nem volt nyilvános adat. Két-két díjat szerzett még a Big Walk és a Pokemon Pokopia, az indie mezőnyben pedig a Mina the Hollower győzött.
+    A csütörtök este megrendezett 2026-os The Game Awards gálán a Grand Theft Auto VI nyerte az Év Játéka díjat. A Rockstar Games címe nyolc kategóriában kapott jelölést, és az összes győzelmet bezsebelték egy kivételével: a Best Art Direction a The Legend of Zelda: Ocarina of Time-nak jutott. Ehhez jött a közönségszavazásos Players' Voice is, így a GTA VI összesen nyolc díjjal zárta az estét. A Best Performance díjat Manni L. Perez vette át Lucia megformálásáért, akinek szerepléséről korábban nem volt nyilvános adat. Két-két díjat szerzett még a Big Walk és a Pokemon Pokopia, az indie mezőnyben pedig a Mina the Hollower győzött.
+
+    A főbb kategóriák győztesei:
+
+    - Game of the Year: Grand Theft Auto VI
+    - Best Game Direction: Grand Theft Auto VI
+    - Best Narrative: Grand Theft Auto VI
+    - Best Art Direction: The Legend of Zelda: Ocarina of Time
+    - Best Score and Music: Grand Theft Auto VI
+    - Best Audio Design: Grand Theft Auto VI
+    - Best Performance: Manni L. Perez (Grand Theft Auto VI)
+    - Best Action: Phantom Blade Zero
+    - Best Action/Adventure: Grand Theft Auto VI
+    - Best RPG: The Blood of Dawnwalker
+    - Players' Voice: Grand Theft Auto VI
+    - Most Anticipated Game: The Witcher 4
   source: ThisWeekInVideoGames
   url: https://thisweekinvideogames.com/news/the-game-awards-2026-winners-and-finalists-grand-theft-auto-vi/
+  imageCredit: 'Kép: The Game Awards'
 - slug: minden-fontos-bejelentes-a-the-game-awards-2026-rol
   category: Játékhírek
   title: Minden fontos bejelentés a The Game Awards 2026-ról
   body: |
-    Tegnap este lezajlott a The Game Awards 2026, és közel 60 bejelentés csapott le a nézőkre. A legemlékezetesebb pillanatok között volt a BioShock 4 és az eredeti BioShock remake bejelentése, a The Witcher 4 új trailere Lady Gagával mint gonosztevővel, a Persona 6 első zenei ízelítője, illetve a Star Wars: KOTOR Remake 2027-es megerősítése. A legtöbb díjat, összesen nyolcat, a Grand Theft Auto 6 vitte haza, köztük a legjobb játék elismerését.
+    Csütörtök este lezajlott a The Game Awards 2026, és közel 60 bejelentés csapott le a nézőkre. A legemlékezetesebb pillanatok között volt a BioShock 4 és az eredeti BioShock remake bejelentése, a The Witcher 4 új trailere Lady Gagával mint gonosztevővel, a Persona 6 első zenei ízelítője, illetve a Star Wars: KOTOR Remake 2027-es megerősítése. A legtöbb díjat, összesen nyolcat, a Grand Theft Auto 6 vitte haza, köztük a legjobb játék elismerését.
   source: VGC
   url: https://www.videogameschronicle.com/news/heres-everything-announced-at-the-game-awards-2026/
 - slug: hivatalos-twin-peaks-jatek-keszul-david-lynch-hagyatekanak
@@ -72,13 +83,15 @@ articles:
     Két napja bejelentette a PM Studios kiadó, hogy hivatalos Twin Peaks videojáték készül, az Observer Interactive és a Radical Forge fejlesztésében. A projekt Mark Frost társalkotó és David Lynch hagyatékának közreműködésével valósul meg. Az izometrikus kalandjátékban Dale Cooper ügynököt irányítjuk, aki a Black Lodge-ban ragad, és próbálja összerakni az emlékeit Laura Palmer meggyilkolásának ügyéről. Megjelenési dátumot egyelőre nem közöltek.
   source: RPS
   url: https://www.rockpapershotgun.com/twin-peaks-is-finally-getting-an-official-videogame-with-the-david-lynch-estates-blessing-and-its-an-isometric-adventure-set-in-the-black-lodge
+  imageCredit: 'Kép: PM Studios'
 - slug: resident-evil-veronica-2027-oszen-jon-az-re-requiem-dlc-je
   category: Játékhírek
   title: Resident Evil Veronica 2027 őszén jön, az RE Requiem DLC-je márciusban
   body: |
-    A The Game Awards tegnap két fontos Resident Evil bejelentést hozott. A Resident Evil Code: Veronica remake-je, a Resident Evil Veronica, 2027 őszén érkezik minden platformra, köztük Switch 2-re is. A Capcom emellett megerősítette, hogy a Resident Evil Requiem 2027. március 19-én kap egy előzménytörténet DLC-t, az Echoes of Spencert, amely a Hound Wolf Squad egyik fiatal tagját, Canine-t követi nyomon.
+    A The Game Awards csütörtökön két fontos Resident Evil bejelentést hozott. A Resident Evil Code: Veronica remake-je, a Resident Evil Veronica, 2027 őszén érkezik minden platformra, köztük Switch 2-re is. A Capcom emellett megerősítette, hogy a Resident Evil Requiem 2027. március 19-én kap egy előzménytörténet DLC-t, az Echoes of Spencert, amely a Hound Wolf Squad egyik fiatal tagját, Canine-t követi nyomon.
   source: NintendoLife
   url: https://www.nintendolife.com/news/2026/12/resident-evil-veronica-locks-in-fall-release-requiem-echoes-of-spencer-dlc-out-march
+  imageCredit: 'Kép: Capcom'
 - slug: a-gta-vi-vezeti-a-2027-es-bafta-game-awards-jelolesi
   category: Játékhírek
   title: A GTA VI vezeti a 2027-es BAFTA Game Awards jelölési listáját
@@ -90,28 +103,30 @@ articles:
   category: Játékhírek
   title: 'Hivatalos: jön az Injustice 3, 2027 áprilisában'
   body: |
-    A NetherRealm Studios és a Skydance Games tegnap bejelentette az Injustice 3-at, amelynek megjelenési dátuma 2027. április 27. A sorozat előző része, az Injustice 2, még 2017-ben jelent meg, tehát több mint tíz év kihagyás után tér vissza a DC-szuperhősökre épülő verekedős játék. Az új részben olyan karakterek bukkannak fel, mint Beast Boy, Static, Constantine és Plastic Man. Az előrendelők korai hozzáférést és Harley Quinnt kapnak bónuszként.
+    A NetherRealm Studios és a Skydance Games csütörtökön bejelentette az Injustice 3-at, amelynek megjelenési dátuma 2027. április 27. A sorozat előző része, az Injustice 2, még 2017-ben jelent meg, tehát több mint tíz év kihagyás után tér vissza a DC-szuperhősökre épülő verekedős játék. Az új részben olyan karakterek bukkannak fel, mint Beast Boy, Static, Constantine és Plastic Man. Az előrendelők korai hozzáférést és Harley Quinnt kapnak bónuszként.
   source: VGC
   url: https://www.videogameschronicle.com/news/injustice-3-has-been-officially-confirmed-with-an-april-2027-release-date/
+  imageCredit: 'Kép: NetherRealm Studios'
 - slug: a-capcom-animacios-antologiat-keszit-a-resident-evil-elso
   category: Játékhírek
   title: A Capcom animációs antológiát készít a Resident Evil első kilenc részéhez
   body: |
-    A Capcom tegnap bejelentette a Resident Evil Fragments című animációs antológiasorozatot, amely a RE 0-tól RE 8-ig terjedő kilenc fő részhez mesél eddig ismeretlen történeteket. A kilenc epizódot különböző animációs stúdiók készítik, és olyan karakterek is visszatérnek, mint Sheva Alomar. Az első három rész a közelgő Resident Evil Requiem Anniversary Kit csomagjának részeként lesz elérhető, a többi epizóddal együtt.
+    A Capcom csütörtökön bejelentette a Resident Evil Fragments című animációs antológiasorozatot, amely a RE 0-tól RE 8-ig terjedő kilenc fő részhez mesél eddig ismeretlen történeteket. A kilenc epizódot különböző animációs stúdiók készítik, és olyan karakterek is visszatérnek, mint Sheva Alomar. Az első három rész a közelgő Resident Evil Requiem Anniversary Kit csomagjának részeként lesz elérhető, a többi epizóddal együtt.
   source: NintendoLife
   url: https://www.nintendolife.com/news/2026/12/resident-evil-fragments-tells-stories-from-the-first-nine-mainline-games
 - slug: beenox-kesziti-a-the-simpsons-hit-run-remake-et-2027-nyaran
   category: Játékhírek
   title: 'Beenox készíti a The Simpsons: Hit & Run remake-et, 2027 nyarán jön'
   body: |
-    A The Game Awards bejelentése után az Activision tegnap újabb részleteket árult el a The Simpsons: Hit & Run remake-ről. A fejlesztést a Beenox stúdió végzi, amelyet a Crash Team Racing Nitro-Fueled remake-je tett ismertté. A játék 2027 nyarán érkezik PS5-re, Xbox Series X/S-re, Nintendo Switch 2-re és PC-re, a következő nagyobb bejelentést pedig 2027. április 19-ére, a World Simpsons Day-re ígérték.
+    A The Game Awards bejelentése után az Activision újabb részleteket árult el a The Simpsons: Hit & Run remake-ről. A fejlesztést a Beenox stúdió végzi, amelyet a Crash Team Racing Nitro-Fueled remake-je tett ismertté. A játék 2027 nyarán érkezik PS5-re, Xbox Series X/S-re, Nintendo Switch 2-re és PC-re, a következő nagyobb bejelentést pedig 2027. április 19-ére, a World Simpsons Day-re ígérték.
   source: VGC
   url: https://www.videogameschronicle.com/news/activision-confirms-the-simpsons-hit-run-remake-developer-and-shares-before-and-after-screenshots/
+  imageCredit: 'Kép: Activision'
 - slug: a-day-of-the-devs-bemutatta-2026-os-showcase-et-es
   category: Játékhírek
   title: A Day of the Devs bemutatta 2026-os showcase-ét, és Ausztráliába is terjeszkedik
   body: |
-    Három napja tartotta éves Game Awards-melletti bemutatóját a Day of the Devs, ahol 21 független játékot és fejlesztőjét mutattak be. A legnagyobb újdonságok közé tartozik a Twin Peaks: The Game, egy retró, izometrikus detektívkaland a 2. és 3. évad között, valamint az Ustwo Games (Monument Valley) új játéka, a Hoot, amiben egy bagoly segít állatoknak Dél-Franciaországban. A szervezet emellett bejelentette, hogy 2027 áprilisában Ausztráliában is rendez eseményt.
+    Három napja tartotta éves Game Awards-melletti bemutatóját a Day of the Devs, ahol 21 független játékot és fejlesztőjét mutattak be. A felhozatal legnagyobb neve az Ustwo Games (Monument Valley) új játéka, a Hoot, amiben egy bagoly segít állatoknak Dél-Franciaországban, és itt mutatkozott be a fenti Twin Peaks-kaland is. A szervezet emellett bejelentette, hogy 2027 áprilisában Ausztráliában is rendez eseményt.
   source: ThisWeekInVideoGames
   url: https://thisweekinvideogames.com/news/day-of-the-devs-2026-game-awards-showcase-all-the-announcements-australia-event-twin-peaks/
 - slug: titkos-ai-ellenes-uzenetet-talaltak-a-rayman-legends
@@ -143,5 +158,28 @@ articles:
   source: RPS
   url: https://www.rockpapershotgun.com/we-take-human-rights-seriously-insist-microsoft-after-big-walk-devs-call-on-people-to-cancel-your-game-pass-over-israel-war-links-during-game-awards-speech
 releases: []
-ajanlo: []
+ajanlo:
+  - title: Hillthorn
+    genre: Szótlan nyomozós kalandjáték
+    appid: 3504050
+    description: >-
+      Egy gyerek eltűnt a hegyek közé zárt faluban, te vagy a nyomozó, és az
+      egész ügyet egyetlen kimondott szó nélkül kell kibogoznod. A Hillthorn
+      kártyákra bontja a nyomozást: a helyszínekből, arcokból és apró
+      észrevételekből összerakott lapokat kell egymás mellé tenned, amíg ki nem
+      rajzolódik, mi történt valójában. Az ösvények labirintusként tekerednek, a
+      falusiak tekintete sokatmondó, az idő pedig fogy. A Raw Fury kiadásában
+      már most elérhető.
+
+  - title: The Granny Detective Society
+    genre: Hangulatos nyomozós játék
+    appid: 4240620
+    description: >-
+      Madeleine nyugdíjas, az ablakában ül, és figyeli a szomszédokat. Pontosan
+      ezért keresi meg a kémnagymamák titkos társasága. A feladat, hogy a
+      megfigyeléseidből kitaláld, kit hogy hívnak, mivel foglalkozik, és milyen
+      titkot rejteget, miközben egy régi összeesküvés szálai is előkerülnek.
+      Gyilkosság nincs benne, csak fehér hajú detektívek és sok tea. A
+      fejlesztők nyíltan vállalják az Obra Dinn és a The Case of the Golden Idol
+      hatását. 2027. március 3-án jelenik meg.
 ---
