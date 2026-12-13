@@ -1,0 +1,1176 @@
+---
+import Base from '../layouts/Base.astro';
+import {
+  DEFAULT_TIERS,
+  TM_EXTRA_COLORS,
+  TM_LEAD,
+  TM_STORAGE_KEY,
+  TM_TITLE,
+  VGC_API,
+  VGC_CREDIT,
+  VGC_SITE,
+} from '../tiermaker';
+
+const clientConfig = {
+  api: VGC_API,
+  site: VGC_SITE,
+  storageKey: TM_STORAGE_KEY,
+  defaultTiers: DEFAULT_TIERS,
+  extraColors: TM_EXTRA_COLORS,
+};
+
+const description =
+  'Rakd sorba az év játékait: keresd ki őket, húzd a tierekbe, és mentsd el a saját rangsorod.';
+---
+
+<Base title={`${TM_TITLE} · Pixelposta`} description={description}>
+  <div class="tm-root">
+    <div class="wrap">
+      <header class="tm-head">
+        <p class="eyebrow">Pixelposta</p>
+        <h1>{TM_TITLE}</h1>
+        <p class="tm-lead">{TM_LEAD}</p>
+      </header>
+
+      <div class="tm-bar">
+        <button type="button" class="tm-btn" id="tm-add-tier">+ Új sor</button>
+        <button type="button" class="tm-btn" id="tm-clear">Rangsor ürítése</button>
+        <button type="button" class="tm-btn tm-btn-quiet" id="tm-reset">Alaphelyzet</button>
+        <span class="tm-bar-note" id="tm-saved" role="status" aria-live="polite"></span>
+      </div>
+
+      {/* Rows are built by the script: see the styling note in the stylesheet. */}
+      <div class="tm-tiers" id="tm-tiers"></div>
+
+      <section class="tm-pool-section" aria-labelledby="tm-pool-h">
+        <h2 id="tm-pool-h">Játékok</h2>
+
+        <p class="tm-pool-hint" id="tm-pool-hint">
+          Még nincs egy játék sem a készletben. Keress rá egyre odalent.
+        </p>
+
+        {/* The pool sits directly under the grid, with the search below it, so
+            that the thing you drag from and the thing you drag into are both on
+            screen at once. The search is the one part that can wait its turn. */}
+        <div class="tm-pool" id="tm-pool" data-drop="pool" aria-label="Készlet"></div>
+
+        <div class="tm-search">
+          <div class="tm-search-row">
+            <label class="visually-hidden" for="tm-q">Játék keresése</label>
+            <input
+              type="search"
+              id="tm-q"
+              placeholder="Keress rá egy játékra, pl. Resident Evil Requiem"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            {/* For anything the API does not know. The file never leaves the
+                browser: it is shrunk on a canvas and kept in localStorage. */}
+            <button type="button" class="tm-btn" id="tm-upload-btn">+ Saját kép</button>
+            <input
+              type="file"
+              id="tm-upload"
+              accept="image/*"
+              multiple
+              class="visually-hidden"
+            />
+          </div>
+          <p class="tm-search-note" id="tm-search-note" role="status" aria-live="polite"></p>
+          {/* Filled in from the API's own rate-limit headers after the first
+              search; there is nothing to show before one has happened. */}
+          <p class="tm-quota" id="tm-quota" hidden></p>
+          <ul class="tm-results" id="tm-results" hidden></ul>
+        </div>
+      </section>
+
+      <p class="tm-credit">
+        A keresett játékok adatai és borítói:{' '}
+        <a href={VGC_SITE} target="_blank" rel="noopener">{VGC_CREDIT}</a>. A saját
+        képek a böngésződben maradnak.
+      </p>
+    </div>
+  </div>
+</Base>
+
+<script type="application/json" id="tm-config" is:inline set:html={JSON.stringify(clientConfig)} />
+
+<script>
+  interface TierDef {
+    id: string;
+    label: string;
+    color: string;
+  }
+  interface TierGame {
+    id: number;
+    name: string;
+    cover: string;
+    year: string;
+    platforms: string[];
+    url: string;
+  }
+  interface Config {
+    api: string;
+    site: string;
+    storageKey: string;
+    defaultTiers: TierDef[];
+    extraColors: string[];
+  }
+  interface State {
+    tiers: TierDef[];
+    /** Game ids per tier id, in display order. */
+    rows: Record<string, number[]>;
+    pool: number[];
+    games: Record<string, TierGame>;
+  }
+
+  const cfgEl = document.getElementById('tm-config');
+  const root = document.querySelector<HTMLElement>('.tm-root');
+  if (cfgEl && root) {
+    const cfg: Config = JSON.parse(cfgEl.textContent || '{}');
+    // Narrowed alias: TypeScript drops the null check from `root` inside the
+    // drag handlers below, since it cannot know when they run.
+    const page: HTMLElement = root;
+
+    const tiersEl = document.getElementById('tm-tiers')!;
+    const poolEl = document.getElementById('tm-pool')!;
+    const poolHint = document.getElementById('tm-pool-hint')!;
+    const qEl = document.getElementById('tm-q') as HTMLInputElement;
+    const resultsEl = document.getElementById('tm-results') as HTMLUListElement;
+    const searchNote = document.getElementById('tm-search-note')!;
+    const quotaEl = document.getElementById('tm-quota')!;
+    const savedNote = document.getElementById('tm-saved')!;
+
+    // ── state ────────────────────────────────────────────────────────────
+    const freshState = (): State => ({
+      tiers: cfg.defaultTiers.map((t) => ({ ...t })),
+      rows: Object.fromEntries(cfg.defaultTiers.map((t) => [t.id, [] as number[]])),
+      pool: [],
+      games: {},
+    });
+
+    let state: State = load() ?? freshState();
+
+    function load(): State | null {
+      try {
+        const raw = localStorage.getItem(cfg.storageKey);
+        if (!raw) return null;
+        const p = JSON.parse(raw) as State;
+        if (!Array.isArray(p.tiers) || !p.games) return null;
+        // A row for every tier, even if the stored object has drifted.
+        for (const t of p.tiers) if (!Array.isArray(p.rows?.[t.id])) p.rows[t.id] = [];
+        if (!Array.isArray(p.pool)) p.pool = [];
+        return p;
+      } catch {
+        return null; // Corrupt or unreadable storage: start clean rather than die.
+      }
+    }
+
+    let saveTimer: number | undefined;
+    /** @returns whether the state actually reached localStorage. */
+    function save(): boolean {
+      try {
+        localStorage.setItem(cfg.storageKey, JSON.stringify(state));
+        savedNote.textContent = 'Mentve';
+        window.clearTimeout(saveTimer);
+        saveTimer = window.setTimeout(() => (savedNote.textContent = ''), 1400);
+        return true;
+      } catch {
+        // Nearly always the ~5 MB quota, which only uploaded covers can reach.
+        savedNote.textContent = 'Nem sikerült menteni';
+        return false;
+      }
+    }
+
+    // ── rendering ────────────────────────────────────────────────────────
+    function tile(g: TierGame): HTMLElement {
+      const el = document.createElement('div');
+      el.className = 'tm-tile';
+      el.dataset.id = String(g.id);
+      el.title = g.year ? `${g.name} (${g.year})` : g.name;
+      el.setAttribute('role', 'listitem');
+
+      if (g.cover) {
+        const img = document.createElement('img');
+        img.src = g.cover;
+        img.alt = g.name;
+        img.loading = 'lazy';
+        img.draggable = false;
+        // No art is a normal outcome, not an error: fall back to the name.
+        img.addEventListener('error', () => {
+          img.remove();
+          el.classList.add('tm-tile-noart');
+        });
+        el.appendChild(img);
+      } else {
+        el.classList.add('tm-tile-noart');
+      }
+
+      const name = document.createElement('span');
+      name.className = 'tm-tile-name';
+      name.textContent = g.name;
+      el.appendChild(name);
+      return el;
+    }
+
+    function render() {
+      tiersEl.textContent = '';
+      state.tiers.forEach((t, i) => {
+        const row = document.createElement('div');
+        row.className = 'tm-row';
+
+        const label = document.createElement('div');
+        label.className = 'tm-label';
+        label.style.background = t.color;
+        label.style.color = inkFor(t.color);
+
+        const name = document.createElement('span');
+        name.className = 'tm-label-text';
+        name.contentEditable = 'true';
+        name.spellcheck = false;
+        name.textContent = t.label;
+        name.setAttribute('role', 'textbox');
+        name.setAttribute('aria-label', `${t.label} sor neve`);
+        name.addEventListener('blur', () => {
+          t.label = (name.textContent || '').trim() || t.label;
+          name.textContent = t.label;
+          save();
+        });
+        // Enter commits rather than inserting a newline into the label.
+        name.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            name.blur();
+          }
+        });
+        label.appendChild(name);
+
+        const items = document.createElement('div');
+        items.className = 'tm-row-items';
+        items.dataset.drop = t.id;
+        items.setAttribute('role', 'list');
+        for (const id of state.rows[t.id] ?? []) {
+          const g = state.games[String(id)];
+          if (g) items.appendChild(tile(g));
+        }
+
+        const tools = document.createElement('div');
+        tools.className = 'tm-row-tools';
+
+        const colour = document.createElement('input');
+        colour.type = 'color';
+        colour.value = t.color;
+        colour.className = 'tm-color';
+        colour.setAttribute('aria-label', `${t.label} sor színe`);
+        colour.addEventListener('input', () => {
+          t.color = colour.value;
+          label.style.background = colour.value;
+          label.style.color = inkFor(colour.value);
+        });
+        colour.addEventListener('change', save);
+
+        const up = toolBtn('↑', `${t.label} sor feljebb`, () => moveTier(i, -1));
+        const down = toolBtn('↓', `${t.label} sor lejjebb`, () => moveTier(i, 1));
+        up.disabled = i === 0;
+        down.disabled = i === state.tiers.length - 1;
+
+        const del = toolBtn('✕', `${t.label} sor törlése`, () => removeTier(t.id));
+
+        tools.append(colour, up, down, del);
+        row.append(label, items, tools);
+        tiersEl.appendChild(row);
+      });
+
+      poolEl.textContent = '';
+      for (const id of state.pool) {
+        const g = state.games[String(id)];
+        if (g) poolEl.appendChild(tile(g));
+      }
+      poolHint.hidden = state.pool.length > 0;
+    }
+
+    /**
+     * Label text that stays readable on whatever colour the row is given.
+     * The default ramp is pale throughout, but the colour picker accepts
+     * anything, and dark-on-dark would make the label disappear.
+     */
+    /** Relative luminance of the two label inks, precomputed. */
+    const DARK_INK_L = 0.00733; // #17150f
+    const LIGHT_INK_L = 0.93002; // #faf6ec
+
+    function inkFor(hex: string): string {
+      const m = /^#?([\da-f]{6})$/i.exec(hex.trim());
+      if (!m) return '#17150f';
+      const n = parseInt(m[1], 16);
+      const lin = (v: number) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      };
+      const L =
+        0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+      // Whichever ink actually contrasts better, rather than a luminance
+      // threshold: the default S red sits within 0.0002 of any sensible
+      // cutoff, so a threshold picks the *worse* colour for it by a hair.
+      const against = (ink: number) => {
+        const hi = Math.max(L, ink) + 0.05;
+        const lo = Math.min(L, ink) + 0.05;
+        return hi / lo;
+      };
+      return against(DARK_INK_L) >= against(LIGHT_INK_L) ? '#17150f' : '#faf6ec';
+    }
+
+    function toolBtn(glyph: string, label: string, onClick: () => void) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'tm-tool';
+      b.textContent = glyph;
+      b.setAttribute('aria-label', label);
+      b.addEventListener('click', onClick);
+      return b;
+    }
+
+    // ── tier editing ─────────────────────────────────────────────────────
+    function addTier() {
+      const n = state.tiers.length;
+      const color = cfg.extraColors[(n - cfg.defaultTiers.length + cfg.extraColors.length) % cfg.extraColors.length];
+      const id = `t${Date.now().toString(36)}`;
+      state.tiers.push({ id, label: 'Új', color });
+      state.rows[id] = [];
+      render();
+      save();
+    }
+
+    /** Removing a row never discards games: they go back to the pool. */
+    function removeTier(id: string) {
+      const idx = state.tiers.findIndex((t) => t.id === id);
+      if (idx === -1) return;
+      state.pool.push(...(state.rows[id] ?? []));
+      delete state.rows[id];
+      state.tiers.splice(idx, 1);
+      render();
+      save();
+    }
+
+    function moveTier(i: number, delta: number) {
+      const j = i + delta;
+      if (j < 0 || j >= state.tiers.length) return;
+      const [t] = state.tiers.splice(i, 1);
+      state.tiers.splice(j, 0, t);
+      render();
+      save();
+    }
+
+    document.getElementById('tm-add-tier')!.addEventListener('click', addTier);
+
+    document.getElementById('tm-clear')!.addEventListener('click', () => {
+      // Everything ranked goes back to the pool; the rows and the pool survive.
+      for (const t of state.tiers) {
+        state.pool.push(...(state.rows[t.id] ?? []));
+        state.rows[t.id] = [];
+      }
+      render();
+      save();
+    });
+
+    document.getElementById('tm-reset')!.addEventListener('click', () => {
+      if (!confirm('Biztosan visszaállítod? A sorok és a kiválasztott játékok is elvesznek.')) return;
+      state = freshState();
+      render();
+      save();
+    });
+
+    // ── search ───────────────────────────────────────────────────────────
+    function absolutise(u: string): string {
+      if (!u) return '';
+      return /^https?:\/\//i.test(u) ? u : cfg.site + u;
+    }
+
+    /**
+     * Show how much of the search quota is left.
+     *
+     * VGC lists X-RateLimit-* in its Access-Control-Expose-Headers, so these
+     * are readable cross-origin — most APIs do not expose them and the values
+     * would come back null. The budget is per IP address, so this counts the
+     * visitor's own searches, not everyone's.
+     */
+    function showQuota(res: Response) {
+      const left = Number(res.headers.get('X-RateLimit-Remaining'));
+      const total = Number(res.headers.get('X-RateLimit-Limit'));
+      if (!Number.isFinite(left) || !Number.isFinite(total) || total === 0) return;
+
+      const reset = Number(res.headers.get('X-RateLimit-Reset'));
+      const mins = Number.isFinite(reset)
+        ? Math.max(0, Math.ceil((reset * 1000 - Date.now()) / 60000))
+        : null;
+
+      let text = `${left}/${total} keresés maradt ebben az órában`;
+      if (left === 0 && mins !== null) text += ` · új keret ${mins} perc múlva`;
+      else if (left <= 10 && mins !== null) text += ` · nullázódik ${mins} perc múlva`;
+
+      quotaEl.textContent = text;
+      quotaEl.hidden = false;
+      quotaEl.classList.toggle('tm-quota-low', left <= 10);
+    }
+
+    let searchSeq = 0;
+    let searchTimer: number | undefined;
+    let inFlight: AbortController | undefined;
+
+    async function runSearch(q: string) {
+      const seq = ++searchSeq;
+      inFlight?.abort();
+      const ac = new AbortController();
+      inFlight = ac;
+      searchNote.textContent = 'Keresés…';
+      // The list on screen still belongs to the previous query. Leave it
+      // visible for context but make it unclickable, or a fast typist can add
+      // a game they are no longer looking at.
+      resultsEl.classList.add('tm-results-stale');
+      try {
+        const res = await fetch(
+          `${cfg.api}/search?q=${encodeURIComponent(q)}&limit=12`,
+          { signal: ac.signal },
+        );
+        showQuota(res);
+        if (res.status === 429) {
+          searchNote.textContent =
+            'Elérted a keresési limitet (óránként 60). Várj egy kicsit, és próbáld újra.';
+          hideResults();
+          return;
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        const data = await res.json();
+        if (seq !== searchSeq) return; // A newer keystroke already won.
+
+        const games: TierGame[] = (data.games ?? []).map((g: any) => ({
+          id: g.id,
+          name: g.name,
+          cover: absolutise(g.art?.cover ?? ''),
+          year: (g.releaseDate ?? '').slice(0, 4),
+          platforms: g.platforms ?? [],
+          url: g.url ?? '',
+        }));
+        showResults(games);
+        searchNote.textContent = games.length ? '' : 'Nincs találat.';
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        searchNote.textContent = 'A keresés most nem elérhető. Próbáld újra később.';
+        hideResults();
+      }
+    }
+
+    function hideResults() {
+      resultsEl.classList.remove('tm-results-stale');
+      resultsEl.hidden = true;
+      resultsEl.textContent = '';
+    }
+
+    function showResults(games: TierGame[]) {
+      resultsEl.classList.remove('tm-results-stale');
+      resultsEl.textContent = '';
+      for (const g of games) {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'tm-result';
+        const already = state.games[String(g.id)] !== undefined;
+        b.disabled = already;
+
+        if (g.cover) {
+          const img = document.createElement('img');
+          img.src = g.cover;
+          img.alt = '';
+          img.loading = 'lazy';
+          b.appendChild(img);
+        }
+        const text = document.createElement('span');
+        const meta = [g.year, g.platforms.join(', ')].filter(Boolean).join(' · ');
+        text.innerHTML = '';
+        const strong = document.createElement('strong');
+        strong.textContent = g.name;
+        text.appendChild(strong);
+        if (meta) {
+          const small = document.createElement('small');
+          small.textContent = meta;
+          text.appendChild(small);
+        }
+        b.appendChild(text);
+
+        const tag = document.createElement('span');
+        tag.className = 'tm-result-tag';
+        tag.textContent = already ? 'már a listán' : '+ hozzáad';
+        b.appendChild(tag);
+
+        b.addEventListener('click', () => addGame(g));
+        li.appendChild(b);
+        resultsEl.appendChild(li);
+      }
+      resultsEl.hidden = games.length === 0;
+    }
+
+    function addGame(g: TierGame) {
+      if (state.games[String(g.id)]) return;
+      state.games[String(g.id)] = g;
+      state.pool.push(g.id);
+      render();
+      save();
+      qEl.value = '';
+      hideResults();
+      searchNote.textContent = `${g.name} bekerült a készletbe.`;
+      qEl.focus();
+    }
+
+    // ── manual covers ────────────────────────────────────────────────────
+    // For games the API has never heard of. Everything stays on the device:
+    // the picture is redrawn small on a canvas and kept in localStorage, so
+    // nothing is uploaded anywhere and the tool still needs no server.
+    const COVER_W = 300; // 2:3, enough for a 88px tile on a 3x screen
+    const COVER_H = 450;
+
+    /** Title from a filename: "hollow-knight_cover.jpg" -> "Hollow Knight Cover". */
+    function titleFromFile(name: string): string {
+      const stem = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+      if (!stem) return 'Saját kép';
+      return stem.replace(/\s+/g, ' ').replace(/\b\p{Ll}/gu, (c) => c.toUpperCase());
+    }
+
+    /** Shrink to a 2:3 cover-cropped JPEG data URL. */
+    async function toCover(file: File): Promise<string> {
+      // `from-image` applies the EXIF rotation phone photos carry.
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const canvas = document.createElement('canvas');
+      canvas.width = COVER_W;
+      canvas.height = COVER_H;
+      const ctx = canvas.getContext('2d')!;
+      // Cover-crop, centred, so box art fills the tile like the API's does.
+      const scale = Math.max(COVER_W / bmp.width, COVER_H / bmp.height);
+      const w = bmp.width * scale;
+      const h = bmp.height * scale;
+      ctx.drawImage(bmp, (COVER_W - w) / 2, (COVER_H - h) / 2, w, h);
+      bmp.close();
+      return canvas.toDataURL('image/jpeg', 0.82);
+    }
+
+    const uploadEl = document.getElementById('tm-upload') as HTMLInputElement;
+    document.getElementById('tm-upload-btn')!.addEventListener('click', () => uploadEl.click());
+
+    uploadEl.addEventListener('change', async () => {
+      const files = Array.from(uploadEl.files ?? []);
+      if (files.length === 0) return;
+      uploadEl.value = ''; // so picking the same file twice still fires
+
+      searchNote.textContent = `Kép feldolgozása… (0/${files.length})`;
+      let added = 0;
+      const failed: string[] = [];
+
+      for (const file of files) {
+        try {
+          const cover = await toCover(file);
+          // Negative ids: the API's are positive, so these can never collide.
+          const id = -(Date.now() * 100 + added) - 1;
+          state.games[String(id)] = {
+            id,
+            name: titleFromFile(file.name),
+            cover,
+            year: '',
+            platforms: [],
+            url: '',
+          };
+          state.pool.push(id);
+          added += 1;
+          searchNote.textContent = `Kép feldolgozása… (${added}/${files.length})`;
+        } catch {
+          // HEIC and other formats the browser cannot decode land here.
+          failed.push(file.name);
+        }
+      }
+
+      render();
+      const ok = save();
+      if (!ok) {
+        searchNote.textContent =
+          'A képek nem fértek el a böngésző tárhelyén. Törölj pár játékot, és próbáld újra.';
+      } else if (failed.length) {
+        searchNote.textContent = `${added} kép hozzáadva. Ezeket nem sikerült beolvasni: ${failed.join(', ')}`;
+      } else {
+        searchNote.textContent = `${added} saját kép hozzáadva a készlethez.`;
+      }
+    });
+
+    qEl.addEventListener('input', () => {
+      const q = qEl.value.trim();
+      window.clearTimeout(searchTimer);
+      if (q.length < 2) {
+        inFlight?.abort();
+        hideResults();
+        searchNote.textContent = '';
+        return;
+      }
+      searchTimer = window.setTimeout(() => runSearch(q), 300);
+    });
+
+    // ── drag and drop ────────────────────────────────────────────────────
+    // Pointer events rather than HTML5 drag-and-drop: the latter does not fire
+    // on touch at all, and this page has to work on a phone.
+    let drag: {
+      tile: HTMLElement;
+      ghost: HTMLElement;
+      placeholder: HTMLElement;
+      dx: number;
+      dy: number;
+    } | null = null;
+    let pending: { tile: HTMLElement; x: number; y: number; id: number } | null = null;
+    let at = { x: 0, y: 0 }; // last pointer position, for the auto-scroll loop
+    let scrollRaf = 0;
+    const THRESHOLD = 6; // px before a press counts as a drag rather than a tap
+    const EDGE = 72; // how close to an edge auto-scrolling kicks in
+    const EDGE_SPEED = 14; // px per frame at the very edge
+
+    page.addEventListener('pointerdown', (e) => {
+      const t = (e.target as HTMLElement).closest<HTMLElement>('.tm-tile');
+      if (!t || e.button !== 0) return;
+      pending = { tile: t, x: e.clientX, y: e.clientY, id: e.pointerId };
+    });
+
+    // Pressing on a tile and moving also starts a normal text selection, which
+    // sweeps blue across whatever the drag passes over. `user-select: none` on
+    // the tile does not help: the selection merely starts there and extends
+    // into everything around it. Refusing selectstart while a drag is pending
+    // is the precise fix, and unlike preventDefault on pointerdown it leaves
+    // focus and click behaviour alone.
+    document.addEventListener('selectstart', (e) => {
+      if (pending || drag) e.preventDefault();
+    });
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (pending && !drag) {
+          if (Math.hypot(e.clientX - pending.x, e.clientY - pending.y) < THRESHOLD) return;
+          startDrag(e);
+        }
+        if (!drag) return;
+        e.preventDefault();
+        at = { x: e.clientX, y: e.clientY };
+        drag.ghost.style.transform = `translate(${at.x - drag.dx}px, ${at.y - drag.dy}px)`;
+        positionPlaceholder(at.x, at.y);
+      },
+      { passive: false },
+    );
+
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    /**
+     * Scroll the page when the drag nears the top or bottom of the screen.
+     * Not a nicety: on a phone the tier grid and the pool cannot both be on
+     * screen at once, so without this there is no way to drag a game from the
+     * pool up into a tier at all.
+     */
+    function autoScroll() {
+      if (!drag) return;
+      const h = window.innerHeight;
+      let dy = 0;
+      if (at.y < EDGE) dy = -EDGE_SPEED * (1 - at.y / EDGE);
+      else if (at.y > h - EDGE) dy = EDGE_SPEED * (1 - (h - at.y) / EDGE);
+      if (dy !== 0) {
+        // `behavior: instant` matters: global.css sets scroll-behavior: smooth
+        // on <html>, and a smoothed scroll re-aimed every frame fights itself
+        // and lurches instead of tracking the drag.
+        window.scrollBy({ top: dy, behavior: 'instant' });
+        // The page moved under a stationary pointer, so the drop target may
+        // have changed even though no pointermove fired.
+        positionPlaceholder(at.x, at.y);
+      }
+      scrollRaf = requestAnimationFrame(autoScroll);
+    }
+
+    function startDrag(e: PointerEvent) {
+      const t = pending!.tile;
+      const r = t.getBoundingClientRect();
+      const ghost = t.cloneNode(true) as HTMLElement;
+      ghost.classList.add('tm-ghost');
+      ghost.style.width = `${r.width}px`;
+      ghost.style.height = `${r.height}px`;
+      ghost.style.transform = `translate(${r.left}px, ${r.top}px)`;
+      document.body.appendChild(ghost);
+
+      const placeholder = document.createElement('div');
+      placeholder.className = 'tm-placeholder';
+      placeholder.style.width = `${r.width}px`;
+      placeholder.style.height = `${r.height}px`;
+
+      t.classList.add('tm-tile-dragging');
+      t.after(placeholder);
+      // A selection made before the drag would stay highlighted underneath it.
+      window.getSelection()?.removeAllRanges();
+
+      drag = { tile: t, ghost, placeholder, dx: e.clientX - r.left, dy: e.clientY - r.top };
+      at = { x: e.clientX, y: e.clientY };
+      page.classList.add('tm-dragging');
+      scrollRaf = requestAnimationFrame(autoScroll);
+    }
+
+    /** The container under the pointer, ignoring the ghost itself. */
+    function dropTargetAt(x: number, y: number): HTMLElement | null {
+      drag!.ghost.style.visibility = 'hidden';
+      const el = document.elementFromPoint(x, y) as HTMLElement | null;
+      drag!.ghost.style.visibility = '';
+      return el?.closest<HTMLElement>('[data-drop]') ?? null;
+    }
+
+    function positionPlaceholder(x: number, y: number) {
+      const box = dropTargetAt(x, y);
+      if (!box) return;
+      const siblings = Array.from(
+        box.querySelectorAll<HTMLElement>('.tm-tile:not(.tm-tile-dragging)'),
+      );
+      // Insert before the first tile whose centre is past the pointer, scanning
+      // in document order so wrapped rows behave like reading order.
+      const before = siblings.find((s) => {
+        const r = s.getBoundingClientRect();
+        return y < r.bottom && (y < r.top || x < r.left + r.width / 2);
+      });
+      if (before) box.insertBefore(drag!.placeholder, before);
+      else box.appendChild(drag!.placeholder);
+    }
+
+    function endDrag() {
+      pending = null;
+      if (!drag) return;
+      cancelAnimationFrame(scrollRaf);
+      const { tile: t, ghost, placeholder } = drag;
+      placeholder.replaceWith(t);
+      t.classList.remove('tm-tile-dragging');
+      ghost.remove();
+      page.classList.remove('tm-dragging');
+      drag = null;
+      syncFromDom();
+      save();
+    }
+
+    /**
+     * The drag moves real nodes, so the DOM is the truth afterwards and the
+     * model is rebuilt from it. Cheaper and less flickery than re-rendering,
+     * and it cannot drift from what the user sees.
+     */
+    function syncFromDom() {
+      for (const t of state.tiers) {
+        const box = tiersEl.querySelector<HTMLElement>(`[data-drop="${CSS.escape(t.id)}"]`);
+        state.rows[t.id] = box ? idsIn(box) : [];
+      }
+      state.pool = idsIn(poolEl);
+      poolHint.hidden = state.pool.length > 0;
+    }
+
+    function idsIn(box: HTMLElement): number[] {
+      return Array.from(box.querySelectorAll<HTMLElement>('.tm-tile'))
+        .map((el) => Number(el.dataset.id))
+        .filter((n) => Number.isFinite(n));
+    }
+
+    render();
+  }
+</script>
+
+<style is:global>
+  /*
+   * Global rather than scoped, deliberately. Astro's scoped styles only reach
+   * elements that exist in the template at build time, and every tile, row and
+   * search result here is created by the script, so a scoped rule would never
+   * match one. Everything is nested under .tm-root instead, which is the page
+   * wrapper, so nothing leaks to the rest of the site.
+   */
+  .tm-root {
+    --tm-gap: 6px;
+    --tm-tile: 88px;
+    --tm-label-w: 104px;
+    /* Wider than the site's 780px reading wrapper: that width is set for
+       prose, and a tier row wants as many covers across as it can get. */
+    --tm-wrap: 1220px;
+    padding: 30px 0 64px;
+  }
+  .tm-root .wrap {
+    max-width: var(--tm-wrap);
+  }
+  .tm-head h1 {
+    /* Capped with the lead, so the header still reads as a column of text
+       rather than spanning the full width of the grid below it. */
+    max-width: var(--measure);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin: 0 0 14px;
+  }
+  .tm-lead {
+    font-size: 1.08rem;
+    line-height: 1.6;
+    max-width: var(--measure);
+    color: var(--ink-muted);
+    margin: 0 0 26px;
+  }
+
+  .tm-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .tm-btn {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 9px 14px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule-strong);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .tm-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .tm-btn-quiet {
+    color: var(--ink-muted);
+  }
+  .tm-bar-note {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+  }
+
+  /* ── tier rows ───────────────────────────────────────────────────────── */
+  .tm-tiers {
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: #14130f;
+  }
+  .tm-row {
+    display: grid;
+    grid-template-columns: var(--tm-label-w) 1fr auto;
+    align-items: stretch;
+    border-bottom: 1px solid #000;
+  }
+  .tm-row:last-child {
+    border-bottom: none;
+  }
+  .tm-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 6px;
+    min-height: calc(var(--tm-tile) + var(--tm-gap) * 2);
+  }
+  .tm-label-text {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: inherit; /* Set per row from the row colour: see inkFor(). */
+    text-align: center;
+    word-break: break-word;
+    outline: none;
+    min-width: 1ch;
+  }
+  .tm-label-text:focus {
+    box-shadow: 0 0 0 2px currentColor;
+    border-radius: 3px;
+  }
+  .tm-row-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tm-gap);
+    padding: var(--tm-gap);
+    background: #1b1a16;
+    align-content: flex-start;
+    min-height: calc(var(--tm-tile) + var(--tm-gap) * 2);
+  }
+  .tm-row-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px;
+    background: #121110;
+    justify-content: center;
+  }
+  .tm-tool {
+    width: 24px;
+    height: 20px;
+    font-size: 11px;
+    line-height: 1;
+    border: 1px solid #343129;
+    background: #201e19;
+    color: #b7b0a2;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .tm-tool:hover:not(:disabled) {
+    color: #fff;
+    border-color: #6d6655;
+  }
+  .tm-tool:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .tm-color {
+    width: 24px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid #343129;
+    border-radius: 4px;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* ── tiles ───────────────────────────────────────────────────────────── */
+  .tm-tile {
+    position: relative;
+    width: var(--tm-tile);
+    /* Box art from VGC is 2:3 portrait, same as the reference layout. */
+    aspect-ratio: 2 / 3;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #26241e;
+    cursor: grab;
+    touch-action: none; /* Required, or the browser scrolls instead of dragging. */
+    user-select: none;
+    -webkit-touch-callout: none; /* iOS: no save/copy sheet on a long press. */
+    flex: 0 0 auto;
+  }
+  .tm-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+  .tm-tile-name {
+    display: none;
+    position: absolute;
+    inset: 0;
+    padding: 6px;
+    font-size: 11px;
+    line-height: 1.25;
+    color: #f4efe4;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+  }
+  /* Only shown when there is no art to show instead. */
+  .tm-tile-noart .tm-tile-name {
+    display: flex;
+  }
+  .tm-tile-dragging {
+    display: none;
+  }
+  .tm-ghost {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 999;
+    pointer-events: none;
+    opacity: 0.92;
+    transform-origin: top left;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: grabbing;
+  }
+  .tm-placeholder {
+    flex: 0 0 auto;
+    border: 2px dashed #6d6655;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .tm-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+  .tm-dragging .tm-tile {
+    cursor: grabbing;
+  }
+
+  /* ── pool and search ─────────────────────────────────────────────────── */
+  .tm-pool-section {
+    /* global.css gives every <section> 58px of vertical padding to pace the
+       long issue pages. Here it just forces the pool away from the grid it
+       belongs to, so this one opts out. */
+    padding: 0;
+    margin-top: 10px;
+  }
+  /* An eyebrow rather than a heading: the pool belongs visually to the grid
+     directly above it, and a full-sized h2 pushed the two apart. */
+  .tm-pool-section h2 {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 6px;
+  }
+  .tm-search {
+    position: relative;
+    max-width: 660px;
+    margin-top: 14px;
+  }
+  .tm-search-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .tm-search-row .tm-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  .tm-search input[type='search'] {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 11px 13px;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+  }
+  .tm-search input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .tm-search-note {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin: 7px 0 0;
+    min-height: 1em;
+  }
+  .tm-quota {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    margin: 3px 0 0;
+    opacity: 0.8;
+  }
+  .tm-quota-low {
+    color: var(--accent);
+    opacity: 1;
+  }
+  .tm-results {
+    list-style: none;
+    margin: 0 0 6px;
+    padding: 6px;
+    position: absolute;
+    z-index: 20;
+    left: 0;
+    right: 0;
+    /* Upward. The search sits at the end of the page now, and an absolutely
+       positioned list adds no height, so opening downward would put the
+       results past the bottom of the document where they cannot be scrolled
+       to. Upward also keeps them next to the pool they feed. */
+    bottom: 100%;
+    max-height: 340px;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    box-shadow: 0 -14px 34px rgba(0, 0, 0, 0.34);
+  }
+  /* A result list that belongs to a query already superseded. */
+  .tm-results-stale {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .tm-result {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px;
+    text-align: left;
+    background: none;
+    border: none;
+    border-radius: 6px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .tm-result:hover:not(:disabled) {
+    background: var(--bg-band);
+  }
+  .tm-result:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .tm-result img {
+    width: 32px;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border-radius: 3px;
+    flex: 0 0 auto;
+  }
+  .tm-result span {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .tm-result strong {
+    font-size: 0.94rem;
+    font-weight: 600;
+  }
+  .tm-result small {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+  .tm-result-tag {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    flex: 0 0 auto;
+  }
+  .tm-pool-hint {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+    margin: 0 0 8px;
+  }
+  .tm-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tm-gap);
+    padding: var(--tm-gap);
+    min-height: calc(var(--tm-tile) + var(--tm-gap) * 2);
+    background: #1b1a16;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    align-content: flex-start;
+  }
+  .tm-credit {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 26px;
+  }
+  .tm-credit a {
+    color: var(--accent);
+  }
+
+  @media (max-width: 640px) {
+    .tm-root {
+      --tm-tile: 64px;
+      --tm-label-w: 66px;
+    }
+    .tm-label-text {
+      font-size: 1.1rem;
+    }
+  }
+</style>
