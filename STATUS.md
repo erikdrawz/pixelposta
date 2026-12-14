@@ -19,8 +19,11 @@ what is live, what is half-finished, and what is deliberately undecided.
   refreshed every Monday by `weekly-calendar.yml`. 180 dated 2026 titles plus 58
   confirmed-for-the-year without a date. No API keys and no LLM call: the page
   is parsed outright, so a refresh costs nothing
-- **The nav collapses into a hamburger below 560px.** The skin picker stays
-  outside it and sheds its label — see the nav section in `site/README.md`
+- **The nav is Indie Radar, Naptár, Játékok and a "Több" panel** holding Podcast,
+  Infó and the themes. Below 560px the whole of it is one hamburger — see the nav
+  section in `site/README.md`
+- **`/games/`** lists the browser games; Mauni Fighters is the first.
+  `/maunifighters/` redirects there for now (`site/public/_redirects`)
 
 ## Half-finished, in rough priority order
 

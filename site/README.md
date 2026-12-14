@@ -181,33 +181,40 @@ Worth knowing before changing it:
 
 ## Nav
 
-Above 560px the links sit inline. Below it they collapse into a hamburger, and
-the skin picker stays outside it — the picker is the most discoverable thing in
-the nav, and nesting a six-item radio menu inside a disclosure would make it a
-two-level menu. It sheds its label and rides as a swatch instead.
+Indie Radar, Naptár and Játékok sit in the bar; Podcast, Infó and the themes
+live under **Több**. Below 560px the bar has no room, so the same panel turns
+into a hamburger and the three links move to the top of it. One panel, two
+faces — there is no separate mobile menu and no separate skin picker.
 
-Two things keep this from being a pile of new CSS:
+- **It is a `<details>`/`<summary>`, not a scripted dropdown.** It opens with
+  JavaScript off, which is what keeps the promise further down this file that
+  nothing becomes unreachable without JS. The inline script only applies the
+  chosen theme and adds Escape and outside-click.
+- **The themes are listed flat in the panel**, not behind a second click. A
+  submenu inside a disclosure is the thing to avoid.
+- **Links and theme buttons share `.menu-item`,** so a skin in `skins.css`
+  dresses the whole panel with one rule.
 
-- **The hamburger is a `<details>`/`<summary>`, not a scripted dropdown.** It
-  opens with JavaScript off, which is what keeps the promise further down this
-  file that nothing becomes unreachable without JS. The inline script only adds
-  Escape, outside-click, and mutual exclusion with the skin picker — all
-  enhancements, none of them the mechanism.
-- **`<summary>` carries `class="toggle"`,** so all four costume skins already
-  style it and none of them needed a new rule. Likewise the dropdown is
-  `.navmenu`, which is listed alongside `.skinmenu` in every panel rule in
-  `skins.css` so both popovers share one box. Restyle one and you restyle both;
-  that is deliberate.
-
-The links are declared once in `LINKS` at the top of `Nav.astro` and rendered
-twice — inline and inside the hamburger. That duplication is on purpose: a
-`<details>` cannot be reliably forced open to serve as the desktop layout,
-because engines hide its contents with `content-visibility` rather than
+The links are declared once, as `PRIMARY` and `MORE` at the top of `Nav.astro`.
+`PRIMARY` is rendered twice — inline and inside the panel. That duplication is
+on purpose: a `<details>` cannot be reliably forced open to serve as the inline
+layout, because engines hide its contents with `content-visibility` rather than
 `display`.
 
-`#hirlevel` is a bare fragment so it scrolls to the subscribe block on the page
-you are already on. Every content page ends with one; 404 does not, so the link
-does nothing there.
+`/tiermaker/` is deliberately not linked from anywhere.
+
+## Games
+
+`/games/` (`src/pages/games.astro`) lists playable things. Each game is a
+self-contained folder under `public/games/<slug>/`, copied to the output
+untouched; adding one is that folder plus an entry in `GAMES`.
+
+- **Astro's dev server does not resolve `public/` folders to their
+  `index.html`**, so a game 404s on `npm run dev` unless you add `index.html` to
+  the URL. Production is fine. `npx wrangler dev` on a build behaves like
+  production.
+- **`public/_redirects` keeps `/maunifighters/` working**, the address that was
+  shared before the game moved here. Temporary by intent, hence the 302.
 
 ## Skins
 

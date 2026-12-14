@@ -1,0 +1,5 @@
+# Mauni Fighters moved under /games/. The old address was shared publicly, so
+# it keeps working. 302 rather than 301: this is meant to be temporary, and
+# browsers cache a 301 indefinitely.
+/maunifighters /games/maunifighters/ 302
+/maunifighters/* /games/maunifighters/:splat 302

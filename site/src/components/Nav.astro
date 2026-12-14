@@ -13,20 +13,18 @@ const SKINS = [
   { id: 'nostromo', label: 'Nostromo' },
 ];
 
-// One list, rendered twice: inline above the collapse breakpoint, inside the
-// hamburger below it. Duplicating three anchors in the DOM is cheaper than the
-// alternatives — a `<details>` cannot be reliably forced open across browsers
-// to serve as the desktop layout, because engines hide its contents with
-// content-visibility rather than display.
-//
-// All three are real routes now. The first used to be `#hirlevel`, a bare
-// fragment that scrolled to the subscribe block further down whichever page you
-// were on; the newsletter is parked, and the block in that slot now points at
-// the Indie Radar, which is a page of its own.
-const LINKS = [
+// The bar holds three links plus "Több". PRIMARY is rendered twice: inline above
+// the collapse breakpoint, and at the top of the panel below it, where the bar
+// has no room. That duplication is cheaper than the alternatives — a `<details>`
+// cannot be reliably forced open across browsers to serve as the inline layout,
+// because engines hide its contents with content-visibility rather than display.
+const PRIMARY = [
   { href: '/indie-radar/', label: 'Indie Radar' },
-  { href: '/podcast/', label: 'Podcast' },
   { href: '/naptar/', label: 'Naptár' },
+  { href: '/games/', label: 'Játékok' },
+];
+const MORE = [
+  { href: '/podcast/', label: 'Podcast' },
   { href: '/info/', label: 'Infó' },
 ];
 ---
@@ -35,56 +33,55 @@ const LINKS = [
   <div class="nav-in">
     <a class="wordmark" href="/">PIXEL<span>POSTA</span></a>
 
-    <div class="navlinks">
-      {LINKS.map((l) => <a class="nav-issue" href={l.href}>{l.label}</a>)}
+    {/* Grouped so "Több" keeps the links' own spacing: the costume skins tighten
+        the gap of .nav-in. */}
+    <div class="navgroup">
+      <div class="navlinks">
+        {PRIMARY.map((l) => <a class="nav-issue" href={l.href}>{l.label}</a>)}
+      </div>
+
+      {/* One panel with two faces: "Több" on a wide screen, a hamburger on a
+          narrow one. A native disclosure rather than a scripted dropdown, so it
+          still opens with JavaScript off. site/README.md states that nothing on
+          the site becomes unreachable without JS, and a scripted menu would have
+          made these links exactly that. The script below only adds Escape and
+          outside-click, which are enhancements, not the mechanism. */}
+      <details class="navpick" id="nav-disclosure">
+        <summary>
+          <span class="nav-issue more">Több <span class="more-caret" aria-hidden="true">▾</span></span>
+          <span class="toggle burger-btn">
+            <span class="burger" aria-hidden="true"></span>
+            <span class="visually-hidden">Menü</span>
+          </span>
+        </summary>
+        <div class="navmenu">
+          <div class="menu-primary">
+            {PRIMARY.map((l) => <a class="menu-item" href={l.href}>{l.label}</a>)}
+          </div>
+          {MORE.map((l) => <a class="menu-item" href={l.href}>{l.label}</a>)}
+
+          {/* The themes are listed flat rather than behind a second click: a
+              submenu inside a disclosure is the thing to avoid here. */}
+          <div class="menu-themes" role="group" aria-labelledby="menu-themes-label">
+            <div class="menu-label" id="menu-themes-label">Téma</div>
+            {
+              SKINS.map((s) => (
+                <button class="menu-item" aria-pressed="false" data-skin-id={s.id} type="button">
+                  <span class:list={['sk-swatch', `sk-sw-${s.id}`]} aria-hidden="true" />
+                  {s.label}
+                  <span class="sk-tick" aria-hidden="true">
+                    ✓
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </details>
     </div>
 
     {/* Window chrome — decorative, only visible in the desktop skins. */}
     <div class="winbtns" aria-hidden="true"><i>_</i><i>□</i><i>✕</i></div>
-
-    {/* A native disclosure rather than a scripted dropdown, so the nav still
-        opens with JavaScript off. site/README.md states that nothing on the
-        site becomes unreachable without JS, and a scripted hamburger would
-        have made these links exactly that on a phone. The script below only
-        adds Escape and outside-click, which are enhancements, not the mechanism. */}
-    <details class="navpick" id="nav-disclosure">
-      <summary class="toggle" aria-label="Menü">
-        <span class="burger" aria-hidden="true"></span>
-      </summary>
-      <div class="navmenu">
-        {LINKS.map((l) => <a class="nav-issue" href={l.href}>{l.label}</a>)}
-      </div>
-    </details>
-
-    <div class="skinpick">
-      <button
-        class="toggle"
-        id="skin-trigger"
-        type="button"
-        aria-haspopup="true"
-        aria-expanded="false"
-        aria-controls="skin-menu"
-        aria-label="Stílus váltása"
-      >
-        <span class="sk-swatch" aria-hidden="true"></span>
-        <span class="sk-label" aria-hidden="true"></span>
-        <span class="sk-caret" aria-hidden="true">▾</span>
-      </button>
-
-      <div class="skinmenu" id="skin-menu" role="menu" aria-label="Stílus" hidden>
-        {
-          SKINS.map((s) => (
-            <button role="menuitemradio" aria-checked="false" data-skin-id={s.id} type="button">
-              <span class:list={['sk-swatch', `sk-sw-${s.id}`]} aria-hidden="true" />
-              {s.label}
-              <span class="sk-tick" aria-hidden="true">
-                ✓
-              </span>
-            </button>
-          ))
-        }
-      </div>
-    </div>
   </div>
 </nav>
 
@@ -103,15 +100,14 @@ const LINKS = [
     };
 
     var el = document.documentElement;
-    var trigger = document.getElementById('skin-trigger');
-    var menu = document.getElementById('skin-menu');
     var disclosure = document.getElementById('nav-disclosure');
-    if (!trigger || !menu) return;
-    var items = Array.prototype.slice.call(menu.querySelectorAll('[data-skin-id]'));
+    if (!disclosure) return;
+    var summary = disclosure.querySelector('summary');
+    var items = Array.prototype.slice.call(disclosure.querySelectorAll('[data-skin-id]'));
 
     function mark(id) {
       items.forEach(function (b) {
-        b.setAttribute('aria-checked', b.dataset.skinId === id ? 'true' : 'false');
+        b.setAttribute('aria-pressed', b.dataset.skinId === id ? 'true' : 'false');
       });
     }
 
@@ -130,56 +126,27 @@ const LINKS = [
       }
     }
 
-    function closeNav() {
-      if (disclosure) disclosure.open = false;
-    }
-    function open() {
-      // Two popovers in one small bar: opening either closes the other.
-      closeNav();
-      menu.hidden = false;
-      trigger.setAttribute('aria-expanded', 'true');
-    }
     function close() {
-      menu.hidden = true;
-      trigger.setAttribute('aria-expanded', 'false');
+      disclosure.open = false;
     }
 
     mark(el.dataset.skinId || 'light');
-
-    trigger.addEventListener('click', function (e) {
-      e.stopPropagation();
-      menu.hidden ? open() : close();
-    });
 
     items.forEach(function (b) {
       b.addEventListener('click', function () {
         apply(b.dataset.skinId);
         close();
-        trigger.focus();
+        summary.focus();
       });
     });
-
-    if (disclosure) {
-      disclosure.addEventListener('toggle', function () {
-        if (disclosure.open) close();
-      });
-    }
 
     document.addEventListener('click', function (e) {
-      if (!menu.hidden && !menu.contains(e.target) && e.target !== trigger) close();
-      if (disclosure && disclosure.open && !disclosure.contains(e.target)) closeNav();
+      if (disclosure.open && !disclosure.contains(e.target)) close();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
-      if (!menu.hidden) {
-        close();
-        trigger.focus();
-      }
-      if (disclosure && disclosure.open) {
-        closeNav();
-        var s = disclosure.querySelector('summary');
-        if (s) s.focus();
-      }
+      if (e.key !== 'Escape' || !disclosure.open) return;
+      close();
+      summary.focus();
     });
   })();
 </script>
@@ -216,6 +183,7 @@ const LINKS = [
   .wordmark span {
     color: var(--accent);
   }
+  .navgroup,
   .navlinks {
     display: flex;
     align-items: center;
@@ -247,20 +215,15 @@ const LINKS = [
     border-color: var(--ink-muted);
   }
 
-  /* ---- hamburger ---- */
+  /* ---- Több / hamburger ---- */
 
-  /* Above the breakpoint the links are inline and this does not exist. */
   .navpick {
-    display: none;
     position: relative;
     flex-shrink: 0;
   }
   .navpick > summary {
-    /* Carries `.toggle`, so all four costume skins already style it. */
-    width: 34px;
-    height: 31px;
-    display: grid;
-    place-items: center;
+    display: block;
+    cursor: pointer;
     list-style: none;
   }
   .navpick > summary::-webkit-details-marker {
@@ -268,7 +231,21 @@ const LINKS = [
   }
   .navpick > summary:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline-offset: 4px;
+  }
+  .more {
+    display: block;
+  }
+  .more-caret {
+    font-size: 9px;
+    opacity: 0.6;
+  }
+  .burger-btn {
+    /* Carries `.toggle`, so all four costume skins already style it. */
+    display: none;
+    width: 34px;
+    height: 31px;
+    place-items: center;
   }
   /* Drawn rather than typed: a glyph would pick up each skin's font and change
      size and weight with it. currentColor keeps it in step with the button. */
@@ -295,32 +272,22 @@ const LINKS = [
   .burger::after {
     top: 5px;
   }
-  /* The panel's box — position, surface, border, shadow — comes from the
-     shared `.skinmenu, .navmenu` rule in styles/skins.css, which is also where
-     each costume skin restyles it. Only the parts specific to a list of links
-     live here. */
-  .navmenu {
-    display: flex;
-    flex-direction: column;
-  }
-  .navmenu .nav-issue {
-    padding: 10px 9px;
-    border-radius: 6px;
-    color: var(--ink);
-  }
-  .navmenu .nav-issue:hover {
-    background: var(--bg-band);
+  /* The panel itself and its items are dressed in styles/skins.css, which is
+     also where each costume skin restyles them. */
+  .menu-primary {
+    display: none;
   }
 
-  /* Below the breakpoint the links collapse into the hamburger. The skin picker
-     stays out of it — it is the most discoverable thing in the nav, and nesting
-     a six-item radio menu inside a disclosure would make it a two-level menu.
-     It sheds its label instead and rides as a swatch. */
+  /* Below the breakpoint the inline links move into the panel. */
   @media (max-width: 560px) {
-    .navlinks {
+    .navlinks,
+    .more {
       display: none;
     }
-    .navpick {
+    .burger-btn {
+      display: grid;
+    }
+    .menu-primary {
       display: block;
     }
     .nav-in {

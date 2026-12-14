@@ -1,0 +1,122 @@
+---
+// Playable things, one card each. The games themselves are self-contained HTML
+// files under public/games/<slug>/, so they ship untouched by the build; this
+// page only points at them. Adding one is a folder there and an entry here.
+import Base from '../layouts/Base.astro';
+import { SITE_NAME } from '../consts';
+
+const GAMES = [
+  {
+    href: '/games/maunifighters/',
+    // The game's own link-preview image, 1200×630.
+    image: '/games/maunifighters/mauni-fighters-og.png',
+    name: 'Mauni Fighters',
+    blurb:
+      'Retró pixelart verekedős játék a stúdióból. Válassz legendát, és bírd ki mind a 10 menetet!',
+  },
+];
+
+const title = `Játékok | ${SITE_NAME}`;
+const description =
+  'Böngészőben játszható játékok a Pixelpostán, telepítés nélkül. Az első: Mauni Fighters, ' +
+  'egy retró pixelart verekedős játék.';
+---
+
+<Base title={title} description={description}>
+  <section class="games-head">
+    <div class="wrap">
+      <div class="eyebrow">Játékok</div>
+      <h1>Játszanál egyet?</h1>
+      <p class="standfirst">Böngészőben futó játékok, telepítés nélkül.</p>
+    </div>
+  </section>
+
+  <section class="games-list">
+    <div class="wrap">
+      {
+        GAMES.map((g) => (
+          <a class="game" href={g.href}>
+            {/* Decorative: the name is right below it. */}
+            <img src={g.image} alt="" width="1200" height="630" />
+            <div class="game-text">
+              <h2>{g.name}</h2>
+              <p>{g.blurb}</p>
+              <span class="go">Játék indítása →</span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Matches the calendar, info and podcast pages: a reference page, so the h1
+     sits below an issue hero's scale. */
+  .games-head {
+    padding-bottom: 34px;
+  }
+  .games-head h1 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2.1rem, 5vw, 3.1rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin: 10px 0 16px;
+  }
+  .standfirst {
+    font-size: 1.06rem;
+    line-height: 1.62;
+    max-width: var(--measure);
+    margin: 0;
+  }
+  .games-list {
+    padding-top: 0;
+  }
+  .game {
+    display: block;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .game + .game {
+    margin-top: 16px;
+  }
+  .game:hover {
+    border-color: var(--accent);
+  }
+  .game:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .game img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .game-text {
+    padding: clamp(16px, 3vw, 24px);
+  }
+  .game h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-h2);
+    line-height: 1.2;
+    margin: 0 0 8px;
+  }
+  .game p {
+    font-size: 1rem;
+    line-height: 1.55;
+    margin: 0 0 12px;
+  }
+  .go {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+</style>

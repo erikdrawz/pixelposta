@@ -19,121 +19,61 @@
  * the components, not here.
  */
 
-/* ============================== SKIN PICKER ============================== */
+/* =============================== NAV MENU ================================ */
 
-.skinpick {
-  position: relative;
-  flex-shrink: 0;
-}
-.skinpick > .toggle {
-  width: auto;
-  height: 31px;
-  padding: 0 11px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
+/* Swatches: half base colour, half accent. */
 .sk-swatch {
-  width: 11px;
-  height: 11px;
+  width: 15px;
+  height: 15px;
   border-radius: 2px;
   border: 1px solid var(--rule-strong);
   flex-shrink: 0;
 }
-.sk-caret {
-  font-size: 9px;
-  opacity: 0.6;
-}
-
-/* The trigger's label and swatch are rendered from the data-* attributes the
-   no-FOUC script already sets in <head>, rather than written in by JS after
-   load. That way they are correct on first paint instead of flashing
-   "Világos" and then correcting themselves. */
-.sk-label::after {
-  content: 'Világos';
-}
-:root:root[data-theme='dark'] .sk-label::after {
-  content: 'Sötét';
-}
-:root:root[data-skin='98'] .sk-label::after {
-  content: 'Win98';
-}
-:root:root[data-skin='xp'] .sk-label::after {
-  content: 'WinXP';
-}
-:root:root[data-skin='winamp'] .sk-label::after {
-  content: 'Winamp';
-}
-:root:root[data-skin='nostromo'] .sk-label::after {
-  content: 'Nostromo';
-}
-
-/* Swatches: half base colour, half accent. */
-.sk-sw-light,
-.skinpick > .toggle .sk-swatch {
+.sk-sw-light {
   background: linear-gradient(135deg, #fbf9f4 50%, #b8801f 50%);
 }
-.sk-sw-dark,
-:root:root[data-theme='dark'] .skinpick > .toggle .sk-swatch {
+.sk-sw-dark {
   background: linear-gradient(135deg, #171512 50%, #d9a63f 50%);
 }
-.sk-sw-98,
-:root:root[data-skin='98'] .skinpick > .toggle .sk-swatch {
+.sk-sw-98 {
   background: linear-gradient(135deg, #008080 50%, #c0c0c0 50%);
 }
-.sk-sw-xp,
-:root:root[data-skin='xp'] .skinpick > .toggle .sk-swatch {
+.sk-sw-xp {
   background: linear-gradient(135deg, #5b9bd8 50%, #8fbf52 50%);
 }
-.sk-sw-winamp,
-:root:root[data-skin='winamp'] .skinpick > .toggle .sk-swatch {
+.sk-sw-winamp {
   background: linear-gradient(135deg, #151515 50%, #38e038 50%);
 }
-.sk-sw-nostromo,
-:root:root[data-skin='nostromo'] .skinpick > .toggle .sk-swatch {
+.sk-sw-nostromo {
   background: linear-gradient(135deg, #000000 50%, #ffb000 50%);
 }
-/* Both nav popovers share one box, so a skin only has to dress it once. The
-   hamburger's `.navmenu` and the skin picker's `.skinmenu` are listed together
-   in every rule below for that reason — see the Nav component. */
-.skinmenu,
+
+/* The one popover in the nav. Links and theme buttons share `.menu-item`, so a
+   skin dresses both at once — see the Nav component. */
 .navmenu {
   position: absolute;
   right: 0;
   top: calc(100% + 8px);
-  min-width: 168px;
+  min-width: 176px;
   z-index: 200;
+  /* Eleven rows on a phone: scroll inside the panel rather than run off the
+     bottom of a short screen, which a sticky nav could never scroll to. */
+  max-height: calc(100vh - var(--nav-h) - 16px);
+  max-height: calc(100dvh - var(--nav-h) - 16px);
+  overflow-y: auto;
   background: var(--surface);
   border: 1px solid var(--rule-strong);
   border-radius: var(--radius);
   padding: 6px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
 }
-
-/* Below the nav's collapse breakpoint the picker sheds its label and rides as
-   a swatch, leaving room for the hamburger. Kept here rather than in the Nav
-   component because these are the elements this file owns. */
-@media (max-width: 560px) {
-  .skinpick > .toggle {
-    padding: 0 9px;
-    gap: 0;
-  }
-  .skinpick > .toggle .sk-label,
-  .skinpick > .toggle .sk-caret {
-    display: none;
-  }
-}
-.skinmenu button {
+.menu-item {
   display: flex;
   align-items: center;
   gap: 9px;
   width: 100%;
   text-align: left;
+  text-decoration: none;
   background: none;
   border: none;
   cursor: pointer;
@@ -141,28 +81,41 @@
   border-radius: 6px;
   font-family: var(--font-mono);
   font-size: 12px;
+  line-height: 1.5;
   letter-spacing: 0.03em;
   color: var(--ink);
 }
-.skinmenu button:hover {
+.menu-item:hover {
   background: var(--bg-band);
 }
-.skinmenu button:focus-visible {
+.menu-item:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
-.skinmenu .sk-swatch {
-  width: 15px;
-  height: 15px;
+.menu-themes {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule-strong);
 }
-.skinmenu .sk-tick {
+.menu-label {
+  padding: 6px 9px 4px;
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+.sk-tick {
   margin-left: auto;
   color: var(--accent);
   font-size: 12px;
   opacity: 0;
 }
-.skinmenu button[aria-checked='true'] .sk-tick {
+.menu-item[aria-pressed='true'] .sk-tick {
   opacity: 1;
+}
+.menu-item:hover .sk-tick {
+  color: inherit;
 }
 
 /* Fake window controls. Decorative chrome for the desktop skins; hidden in
@@ -282,10 +235,6 @@
 :root:root[data-skin='98'] .toggle:active,
 :root:root[data-skin='98'] .btn:active {
   border-color: #000 #fff #fff #000;
-}
-:root:root[data-skin='98'] .skinpick > .toggle {
-  height: 20px;
-  padding: 0 8px;
 }
 
 /* type — UI scale, not editorial scale */
@@ -625,7 +574,6 @@
 :root:root[data-skin='98'] .prev-wrap {
   padding: 20px 0 14px;
 }
-:root:root[data-skin='98'] .skinmenu,
 :root:root[data-skin='98'] .navmenu {
   background: #c0c0c0;
   border: 2px solid;
@@ -633,12 +581,12 @@
   border-radius: 0;
   box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
 }
-:root:root[data-skin='98'] .skinmenu button {
+:root:root[data-skin='98'] .menu-item {
   font-family: Tahoma, sans-serif;
   font-size: 11px;
   border-radius: 0;
 }
-:root:root[data-skin='98'] .skinmenu button:hover {
+:root:root[data-skin='98'] .menu-item:hover {
   background: #000080;
   color: #fff;
 }
@@ -760,11 +708,6 @@
   letter-spacing: 0;
   text-transform: none;
   box-shadow: inset 0 0 0 1px #fff;
-}
-:root:root[data-skin='xp'] .skinpick > .toggle {
-  height: 24px;
-  padding: 0 10px;
-  font-size: 11.5px;
 }
 :root:root[data-skin='xp'] .btn {
   padding: 8px 20px;
@@ -1126,19 +1069,18 @@
 :root:root[data-skin='xp'] .prev-wrap {
   padding: 22px 0 16px;
 }
-:root:root[data-skin='xp'] .skinmenu,
 :root:root[data-skin='xp'] .navmenu {
   background: #fff;
   border: 1px solid #7f9db9;
   border-radius: 4px;
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.25);
 }
-:root:root[data-skin='xp'] .skinmenu button {
+:root:root[data-skin='xp'] .menu-item {
   font-family: Tahoma, sans-serif;
   font-size: 11.5px;
   border-radius: 3px;
 }
-:root:root[data-skin='xp'] .skinmenu button:hover {
+:root:root[data-skin='xp'] .menu-item:hover {
   background: #316ac5;
   color: #fff;
 }
@@ -1237,11 +1179,6 @@
   font-family: var(--font-mono);
   font-weight: 500;
   letter-spacing: 0.07em;
-}
-:root:root[data-skin='winamp'] .skinpick > .toggle {
-  height: 24px;
-  padding: 0 9px;
-  font-size: 10.5px;
 }
 :root:root[data-skin='winamp'] .btn {
   padding: 11px 22px;
@@ -1460,13 +1397,12 @@
   color: var(--accent);
   opacity: 0.5;
 }
-:root:root[data-skin='winamp'] .skinmenu,
 :root:root[data-skin='winamp'] .navmenu {
   background: #1e1e1e;
   border-color: #000;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6), inset 1px 1px 0 #3a3a3a;
 }
-:root:root[data-skin='winamp'] .skinmenu button:hover {
+:root:root[data-skin='winamp'] .menu-item:hover {
   background: #0e2a0e;
 }
 
@@ -1599,11 +1535,6 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
   box-shadow: none;
-}
-:root:root[data-skin='nostromo'] .skinpick > .toggle {
-  height: 26px;
-  padding: 0 11px;
-  font-size: 10px;
 }
 :root:root[data-skin='nostromo'] .btn {
   padding: 12px 24px;
@@ -1962,7 +1893,6 @@
   color: var(--accent);
   opacity: 0.45;
 }
-:root:root[data-skin='nostromo'] .skinmenu,
 :root:root[data-skin='nostromo'] .navmenu {
   background: #000;
   border: 1px solid var(--accent);
@@ -1971,11 +1901,11 @@
   /* Above the CRT overlay, so the menu is not veiled by scanlines. */
   z-index: 1000;
 }
-:root:root[data-skin='nostromo'] .skinmenu button {
+:root:root[data-skin='nostromo'] .menu-item {
   color: var(--accent);
   border-radius: 0;
   letter-spacing: 0.06em;
 }
-:root:root[data-skin='nostromo'] .skinmenu button:hover {
+:root:root[data-skin='nostromo'] .menu-item:hover {
   background: #1a1000;
 }
