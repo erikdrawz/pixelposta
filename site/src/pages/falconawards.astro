@@ -20,6 +20,8 @@
 // trap that silently blanks every answer if it drifts.
 import Base from '../layouts/Base.astro';
 import {
+  FALCON_CLOSED,
+  FALCON_CLOSED_NOTE,
   FALCON_DEADLINE,
   FALCON_FORM_ACTION,
   FALCON_FORM_VIEW,
@@ -30,9 +32,33 @@ import {
   FALCON_MESSAGE,
   FALCON_PAGE_HISTORY,
   FALCON_TITLE,
+  FALCON_TOP_GAMES,
   FALCON_YEAR,
 } from '../falconawards';
 import { PODCAST_NAME, SITE_NAME } from '../consts';
+
+// ---------------------------------------------------------------------------
+// The drifting names behind the closing notice.
+//
+// Laid out here rather than in the browser so the page needs no script for it
+// and every build places them identically. The scatter comes from a small
+// integer hash of the index: it looks arbitrary but is fixed, so a rebuild
+// never reshuffles the page. Positions deliberately avoid the middle band,
+// where the notice sits — see .fa-float-layer for the matching mask.
+const floats = FALCON_TOP_GAMES.slice(0, 24).map((g, i) => {
+  const maxCount = FALCON_TOP_GAMES[0]?.count || 1;
+  // Square-root so the runaway leader does not dwarf everything else.
+  const weight = Math.sqrt(g.count / maxCount);
+  // Deterministic per-name drift, so a rebuild never reshuffles the page.
+  const h = (n: number) => ((i + 1) * n) % 97;
+  return {
+    name: g.name,
+    size: Math.round((0.74 + weight * 0.9) * 100) / 100, // × the layer's base
+    opacity: Math.round((0.2 + weight * 0.4) * 100) / 100,
+    delay: Math.round((h(23) / 97) * -16 * 10) / 10, // negative: already mid-drift
+    duration: Math.round((14 + (h(53) / 97) * 12) * 10) / 10,
+  };
+});
 
 // One flat list of question steps, each remembering which group it came from
 // so the stepper can show that as context above the question.
@@ -75,6 +101,37 @@ const clientConfig = {
 <Base title={title} description={description}>
   <div class="fa-root">
     <div class="wrap fa-stage">
+      {FALCON_CLOSED ? (
+        <section class="fa-closed-panel" aria-labelledby="fa-closed-h">
+          {/* Decorative only. The names carry no meaning for a screen reader
+              and would otherwise be read out as a wall of unrelated words
+              ahead of the notice itself. */}
+          <div class="fa-float-layer" aria-hidden="true">
+            {floats.map((f) => (
+              <span
+                class="fa-float"
+                style={`--s:${f.size};--o:${f.opacity};--d:${f.delay}s;--dur:${f.duration}s`}
+              >
+                {f.name}
+              </span>
+            ))}
+          </div>
+
+          <div class="fa-closed-inner">
+            <p class="fa-closed-eyebrow">{FALCON_TITLE}</p>
+            <h1 id="fa-closed-h" class="fa-closed-h">A szavazás lezárult!</h1>
+            <p class="fa-closed-note">{FALCON_CLOSED_NOTE}</p>
+            <p class="fa-closed-sub">
+              A háttérben a közösség által legtöbbet emlegetett címek úsznak.
+            </p>
+            <div class="fa-nav fa-nav-center">
+              <a class="fa-btn fa-btn-ghost" href="/podcast/">Podcast →</a>
+              <a class="fa-btn fa-btn-ghost" href="/">Pixelposta →</a>
+            </div>
+          </div>
+        </section>
+      ) : (
+      <Fragment>
       {
         !FALCON_LIVE && (
           <p class="fa-notice" role="status">
@@ -277,11 +334,17 @@ const clientConfig = {
 
       {/* Step changes are silent for a screen reader otherwise. */}
       <p class="visually-hidden" id="fa-live" aria-live="polite"></p>
+      </Fragment>
+      )}
     </div>
   </div>
 </Base>
 
-<script type="application/json" id="fa-config" is:inline set:html={JSON.stringify(clientConfig)} />
+{
+  !FALCON_CLOSED && (
+    <script type="application/json" id="fa-config" is:inline set:html={JSON.stringify(clientConfig)} />
+  )
+}
 
 <script>
   type Field = { id: string; entry: string; required: boolean; label: string };
@@ -868,6 +931,118 @@ const clientConfig = {
   }
 
   /* ---------- Notices and the thank-you screen ---------- */
+  /* ---------- Closed state ---------- */
+  .fa-closed-panel {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: min(78vh, 660px);
+    padding: 36px 0;
+    overflow: hidden;
+  }
+  /*
+   * A wrapped cloud rather than absolutely positioned names.
+   *
+   * Earlier versions placed each name at a computed x/y. That needs the
+   * layer's real width at build time, which is not knowable — long titles
+   * ended up clipped at the edge or stacked on each other, and a centre mask
+   * that hid whatever landed on the notice erased a third of them, the
+   * most-mentioned game included. Letting the browser flow them cannot clip
+   * and cannot overlap; the notice gets its own backdrop instead, so it stays
+   * readable over anything.
+   */
+  .fa-float-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: space-evenly;
+    justify-content: center;
+    gap: clamp(10px, 2.4vw, 30px) clamp(14px, 3vw, 40px);
+    padding: 4% 2%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .fa-float {
+    font-family: var(--font-mono);
+    font-size: calc(var(--s) * var(--fa-float-base, 1rem));
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--fa-blue);
+    opacity: var(--o);
+    text-shadow: 0 0 18px rgba(53, 200, 255, 0.3);
+    animation: fa-drift var(--dur) var(--d) ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes fa-drift {
+    from {
+      transform: translate3d(0, 7px, 0);
+    }
+    to {
+      transform: translate3d(0, -7px, 0);
+    }
+  }
+  .fa-closed-inner {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    max-width: 32rem;
+    padding: 30px clamp(18px, 4vw, 38px) 26px;
+    border-radius: 18px;
+    /* Guarantees the notice reads over whatever name drifts behind it, which
+       is what lets the cloud be a plain flow layout. */
+    background: radial-gradient(
+      ellipse 78% 72% at 50% 50%,
+      rgba(13, 6, 32, 0.93),
+      rgba(13, 6, 32, 0.72) 68%,
+      rgba(13, 6, 32, 0) 100%
+    );
+  }
+  .fa-closed-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--fa-blue);
+    margin: 0 0 14px;
+  }
+  .fa-closed-h {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.9rem, 6vw, 3rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    margin: 0 0 18px;
+    color: #FDF2FF;
+    text-shadow: 0 0 30px rgba(255, 61, 139, 0.45);
+  }
+  .fa-closed-note {
+    font-size: clamp(1rem, 2.3vw, 1.18rem);
+    line-height: 1.55;
+    margin: 0 0 10px;
+    color: #FDF2FF;
+  }
+  .fa-closed-sub {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: rgba(253, 242, 255, 0.62);
+    margin: 0 0 26px;
+  }
+  /* The drift is ambient, so it is the first thing to go. The names stay. */
+  @media (prefers-reduced-motion: reduce) {
+    .fa-float {
+      animation: none;
+    }
+  }
+  @media (max-width: 560px) {
+    /* The column is far narrower than the 780px the layout above assumes, so
+       the names shrink with it rather than spilling past the edge. */
+    .fa-float-layer {
+      --fa-float-base: 0.62rem;
+    }
+  }
+
   .fa-notice {
     border: 1px solid var(--fa-edge);
     border-left: 3px solid var(--fa-pink);

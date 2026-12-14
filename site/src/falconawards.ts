@@ -176,10 +176,61 @@ export const FALCON_PAGE_HISTORY = '0,1,2';
  * the whole removal, nothing else needs touching. The banner never appears on
  * the voting page itself, which would only link a reader to where they are.
  */
-export const FALCON_BANNER = true;
+export const FALCON_BANNER = false;
 
 /** Where the banner points, and the canonical path of the voting page. */
 export const FALCON_PATH = '/falconawards/';
 
 /** True once the form is wired up; the page shows a notice when it is not. */
 export const FALCON_LIVE = FALCON_FORM_ACTION !== '';
+
+/**
+ * Voting is over. Rendered at build time rather than checked in the browser
+ * like FALCON_DEADLINE: with the vote closed for good, the ballot should not
+ * be in the HTML at all, and nothing should flash on screen before a script
+ * gets round to hiding it.
+ */
+export const FALCON_CLOSED = true;
+
+/** The closing notice. Erik's wording, kept verbatim. */
+export const FALCON_CLOSED_NOTE =
+  'A szavazás lezárult! Mindenkinek köszönjük, aki részt vett! ' +
+  'Eredmények hamarosan itt és a Millennial Falcon podcast-ben!';
+
+/**
+ * The most-named games in the ballots, drifting behind the notice purely as
+ * flavour. Counts come from the response export of 2026-12-12 (50 ballots,
+ * 413 mentions, 226 distinct titles) after the titles were consolidated —
+ * listeners spell them every which way. They size the names and nothing more:
+ * no number is printed, so this reads as a word cloud of what people talked
+ * about rather than as a result. Regenerate from a fresh export before the
+ * real results go up.
+ */
+export const FALCON_TOP_GAMES: { name: string; count: number }[] = [
+  { name: 'Grand Theft Auto VI', count: 41 },
+  { name: 'Resident Evil Requiem', count: 14 },
+  { name: 'The Blood of Dawnwalker', count: 12 },
+  { name: 'Pragmata', count: 9 },
+  { name: 'Baldur\'s Gate 3', count: 8 },
+  { name: '007 First Light', count: 7 },
+  { name: 'Phantom Blade Zero', count: 6 },
+  { name: 'Control Resonant', count: 5 },
+  { name: 'Star Wars Zero Company', count: 5 },
+  { name: 'God of War: Laufey', count: 5 },
+  { name: 'The Witcher 3: Wild Hunt', count: 5 },
+  { name: 'Silent Hill: Townfall', count: 4 },
+  { name: 'Crimson Desert', count: 4 },
+  { name: 'Star Wars: Galactic Racer', count: 4 },
+  { name: 'Onimusha: Way of the Sword', count: 4 },
+  { name: 'The Legend of Zelda: Ocarina of Time Remake', count: 4 },
+  { name: 'Resident Evil Veronica', count: 4 },
+  { name: 'Tomb Raider: Legacy of Atlantis', count: 4 },
+  { name: 'Lego Batman: Legacy of the Dark Knight', count: 4 },
+  { name: 'Clair Obscur: Expedition 33', count: 4 },
+  { name: 'Assassin\'s Creed Black Flag Resynced', count: 3 },
+  { name: 'World of Warcraft Forever', count: 3 },
+  { name: 'Fable', count: 3 },
+  { name: 'Metro 2039', count: 3 },
+  { name: 'Alien: Isolation 2', count: 3 },
+  { name: 'Silent Hill 2', count: 3 },
+];
