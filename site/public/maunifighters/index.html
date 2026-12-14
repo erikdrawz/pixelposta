@@ -40,9 +40,9 @@ body.touch:not(.portrait){--joy:120px;--btn:56px}
  <div id="joy"><div id="knob"></div></div>
  <div id="ab">
   <div class="tb" data-k="punch" style="left:50%;top:83%">ÜT</div>
-  <div class="tb" data-k="kick" id="bkick" style="left:83%;top:50%">RÚG</div>
-  <div class="tb" data-k="jump" style="left:50%;top:17%">UGRÁS</div>
-  <div class="tb" data-k="scream" style="left:17%;top:50%">ÜVÖLT</div>
+  <div class="tb" data-k="kick" id="bkick" style="left:50%;top:17%">RÚG</div>
+  <div class="tb" data-k="jump" style="left:17%;top:50%">UGRÁS</div>
+  <div class="tb" data-k="scream" style="left:83%;top:50%">ÜVÖLT</div>
  </div>
  <div id="sys"><div class="tb sm" id="bfs">TELJES</div><div class="tb sm" data-k="pause">II</div></div>
 </div>
@@ -827,9 +827,9 @@ function drawTitle(){const S='#2a0018';
  T(touchOn?'KOPPINTS A MENÜRE':'FEL/LE: VÁLASZT   ENTER: OK',160,160,'#ffb8ea','center',1,S);
  if(game.panel==='controls'){ctx.fillStyle='rgba(16,0,20,.9)';ctx.fillRect(40,30,240,124);R(ctx,40,30,240,1,'#ff5fae');R(ctx,40,153,240,1,'#ff5fae');
   bigText(ctx,'IRÁNYÍTÁS',160,30,2,'#ffd23a','#a01020');
-  const L=['NYILAK / WASD: MOZGÁS','J: ÜTÉS (3X: KOMBÓ) / SZÉK FELVÉTELE','K: RÚGÁS / HARAPÁS','L / SPACE: UGRÁS (+J/K: UGRÓRÚGÁS)','I: ÜVÖLTÉS, TELE MÉRŐNÉL SPECIÁLIS','P / ESC: SZÜNET   Q: VISSZA A MENÜBE','M: HANG   B: VÉR'];
-  L.forEach((l,i)=>T(l,160,56+i*11,i===4?'#ff8ae6':'#ffffff','center',1,S));
-  if(Math.floor(gt*2.5)%2===0)T('ENTER: VISSZA',160,138,'#ffd23a','center',1,S);}}
+  const L=['NYILAK / WASD: MOZGÁS','J: ÜTÉS (3X: KOMBÓ) / SZÉK FELVÉTELE','K: RÚGÁS / HARAPÁS','L / SPACE: UGRÁS (+J/K: UGRÓRÚGÁS)','I: ÜVÖLTÉS, TELE MÉRŐNÉL SPECIÁLIS','KONTROLLER: A ÜT  Y RÚG  X UGRÁS  B ÜVÖLT','P / ESC: SZÜNET   Q: VISSZA A MENÜBE','M: HANG   B: VÉR'];
+  L.forEach((l,i)=>T(l,160,51+i*10,i===4?'#ff8ae6':'#ffffff','center',1,S));
+  if(Math.floor(gt*2.5)%2===0)T('ENTER / A: VISSZA',160,140,'#ffd23a','center',1,S);}}
 const SLOT_X=i=>8+i*78,SLOT_W=70;
 function drawSelect(){const S='#2a0018';
  ctx.fillStyle='rgba(20,0,24,.55)';ctx.fillRect(0,0,W,H);
@@ -874,7 +874,7 @@ function render(){
  else if(sel)drawSelect();
  else{drawHUD();drawChyron();
   if(game.ann){const a=game.ann;bigText(ctx,a.text,160,46,a.sc,a.col,'#2a0018');}
-  if(game.paused){ctx.fillStyle='rgba(10,0,16,.65)';ctx.fillRect(0,0,W,H);bigText(ctx,'SZÜNET',160,50,3,'#ffffff','#c0186a');T('P VAGY ENTER: FOLYTATÁS',160,96,'#ffd23a','center',1,'#2a0018');T('J ÜTÉS  K RÚGÁS  L UGRÁS  I ÜVÖLTÉS',160,110,'#ffffff','center',1,'#2a0018');T(touchOn?'KOPPINTS IDE: VISSZA A MENÜBE':'Q: VISSZA A MENÜBE',160,126,'#ff8ae6','center',1,'#2a0018');}
+  if(game.paused){ctx.fillStyle='rgba(10,0,16,.65)';ctx.fillRect(0,0,W,H);bigText(ctx,'SZÜNET',160,50,3,'#ffffff','#c0186a');T('P VAGY ENTER: FOLYTATÁS',160,96,'#ffd23a','center',1,'#2a0018');T('J ÜTÉS  K RÚGÁS  L UGRÁS  I ÜVÖLTÉS',160,110,'#ffffff','center',1,'#2a0018');T(touchOn?'KOPPINTS IDE: VISSZA A MENÜBE':'Q / SELECT: VISSZA A MENÜBE',160,126,'#ff8ae6','center',1,'#2a0018');}
   if(game.phase==='over')drawOver();if(game.phase==='win')drawWin();}
  if(game.toast)T(game.toast.text,160,24,'#ffffff','center',1,'#2a0018');}
 
@@ -915,14 +915,37 @@ function enableTouch(){if(touchReady)return;touchReady=true;touchOn=true;fit();d
  document.addEventListener('dblclick',e=>e.preventDefault());
  setLabels();}
 function setLabels(){const k=document.getElementById('bkick');if(k)k.textContent=(player&&player.ch&&player.ch.id==='vampir')?'HARAP':'RÚG';const u=document.querySelector('[data-k=scream]');if(u)u.textContent=(player&&player.ch&&player.ch.id==='emma')?'IDEG':'ÜVÖLT';}
-function buzz(ms){if(touchReady&&navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}}}
+function buzz(ms){if(touchReady&&navigator.vibrate){try{navigator.vibrate(ms);}catch(e){}}
+ const gp=getPad();if(gp&&gp.vibrationActuator&&gp.vibrationActuator.playEffect){try{gp.vibrationActuator.playEffect('dual-rumble',{duration:ms*2,strongMagnitude:ms>20?.7:.25,weakMagnitude:.45}).catch(()=>{});}catch(e){}}}
+/* ---------- gamepad ---------- */
+const PADMAP=[[0,'punch'],[2,'jump'],[3,'kick'],[1,'scream'],[4,'punch'],[5,'scream'],[12,'up'],[13,'down'],[14,'left'],[15,'right']];
+const PADACT=['left','right','up','down','punch','kick','jump','scream'];
+let padIdx=null,padPrev={};
+function getPad(){if(!navigator.getGamepads)return null;let pads;try{pads=navigator.getGamepads();}catch(e){return null;}
+ if(padIdx!==null&&pads[padIdx])return pads[padIdx];
+ for(const g of pads)if(g&&g.connected!==false){padIdx=g.index;return g;}return null;}
+addEventListener('gamepadconnected',e=>{padIdx=e.gamepad.index;toast('KONTROLLER CSATLAKOZVA');});
+addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index===padIdx){padIdx=null;for(const a of PADACT)if(padPrev[a])ku(a);padPrev={};toast('KONTROLLER LECSATLAKOZVA');}});
+function pollPad(){const gp=getPad();if(!gp)return;
+ const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed),st={};
+ for(const[i,a]of PADMAP)if(b(i))st[a]=true;
+ const ax=gp.axes[0]||0,ay=gp.axes[1]||0,dz=.45;if(ax<-dz)st.left=true;if(ax>dz)st.right=true;if(ay<-dz)st.up=true;if(ay>dz)st.down=true;
+ let any=false;
+ for(const a of PADACT){if(st[a]&&!padPrev[a]){kd(a);any=true;}else if(!st[a]&&padPrev[a])ku(a);padPrev[a]=!!st[a];}
+ const edge=i=>b(i)&&!padPrev['b'+i],menu=['title','select','over','win'].includes(game.phase)||game.paused;
+ if(edge(9)){pressed.start=true;any=true;}
+ if(edge(8)){if(game.paused)pressed.quit=true;else pressed.pause=true;any=true;}
+ if(menu&&edge(0))pressed.start=true;
+ if(menu&&edge(1))pressed.pause=true;
+ for(const i of [0,1,8,9])padPrev['b'+i]=b(i);
+ if(any)initAudio();}
 if(touchOn)enableTouch();
 addEventListener('touchstart',()=>enableTouch(),{passive:true,once:true});
 
 /* ---------- loop ---------- */
 player=mkPlayer();
 let last=performance.now(),acc=0;
-function frame(t){let d=(t-last)/1000;last=t;if(d>.1)d=.1;acc+=d;let n=0;
+function frame(t){let d=(t-last)/1000;last=t;if(d>.1)d=.1;acc+=d;let n=0;pollPad();
  while(acc>=STEP&&n<5){step(STEP);for(const k in pressed)delete pressed[k];acc-=STEP;n++;}
  render();requestAnimationFrame(frame);}
 window.__mauni={game,kd,ku,get player(){return player},get enemies(){return enemies},get crew(){return crew}};
